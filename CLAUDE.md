@@ -10,6 +10,16 @@ History is kept in the browser's localStorage only; see `TODO.md` for syncing.
   tap targets at least 44px, nothing that needs hover, check 1024×1366 and 1366×1024.
 - Light and dark mode both matter.
 
+## Design principle: simple and clean first
+
+The page exists to start painting with minimum friction, and to keep progressing.
+The default night is a **low-energy night**: that path must stay short, calm and uncluttered.
+A busy screen is overwhelming exactly on the nights the page is needed most.
+
+- Every new feature is opt-in and stays out of the way until asked for (energy nights, relaxed days, the Studio page).
+- Before adding something, ask what it removes or where it hides. If the main path gets longer or busier, don't.
+- Fewer words, fewer choices, more space. When in doubt, leave it out.
+
 ## How the page must always behave
 
 - **Picking a card means focus mode.** Selecting a card (by tapping it or rolling) never just highlights it in the grid.
@@ -41,4 +51,6 @@ History is kept in the browser's localStorage only; see `TODO.md` for syncing.
 
 - Show a mockup and get it approved before building any visible UI change.
 - After a change, check it in the browser at both iPad sizes in light and dark mode before pushing.
+- Run `python3 tools/stamp.py` before committing a change to `style.css` or any `.js` file. Cloudflare tells
+  browsers to cache CSS/JS for 8 days; the stamp gives changed files a new URL so the iPad picks them up.
 - Pushing to `main` deploys; check `gh api repos/Katrca/painting-page/pages --jq .status` reaches `built`.
