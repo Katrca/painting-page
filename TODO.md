@@ -21,9 +21,6 @@ Keep every item opt-in and out of the low-energy path (see CLAUDE.md, "simple an
 
 - **Start wizard (revisit).** Built: Start painting with the last choices, or Customize (timer, avoid card, wildcard).
   After some real nights, check whether Customize is ever used. If never, drop it.
-- **Copy with one change as a card.** A button next to Roll a card for nights spent copying someone else's painting;
-  opens the wizard and focus mode like a card. Mockup pending.
-- **Toward my own.** Mockup pending, to decide how it should look.
 - **Optional look back after Done.** One tap: did the plan hold (yes / partly / no), plus an optional
   "next time try…" line that shows when the next paint night starts.
 - **Focus decks.** Composition is the first focus. Others: value, colour temperature, edges, mark-making,
@@ -36,7 +33,5 @@ Keep every item opt-in and out of the low-energy path (see CLAUDE.md, "simple an
   browser, so the page can stay static. Raindrop.io: needs a personal token.
 - **Challenges for energy nights.** Bigger constraints than wildcards (e.g. paint loosely: no pencil, two brushes).
   Their own page, linked from the header. Never on the default path.
-- **Toward my own tag.** Optionally mark a night as copy with one change / borrowed treatment / fully my own,
-  so the stats show movement up that ladder. Could be part of the look back.
 - **Wording beyond houses and watercolor.** "Sky mood" → mood of the light; "house" → main subject;
   check which questions only make sense in watercolor.

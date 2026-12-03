@@ -39,6 +39,11 @@ A busy screen is overwhelming exactly on the nights the page is needed most.
   turning it off returns the card to one narrower column.
 - **Timer and avoid card are optional,** chosen in the start wizard. Timer choices: off, 5, 10, 15, 20, 30 minutes.
   When the timer ends it only shows it; it never blocks or closes anything.
+- **Copy mode** ("Copy a painting", next to Roll a card) is for nights spent copying someone else's painting.
+  It goes through the same wizard and locked focus card: The painting and Palette reminders, pick one change,
+  three checks, Done looks like. It counts as step 1 toward my own by itself.
+- **Toward my own:** after Done on any other card, one optional tap asks which step the night was (or Skip).
+  The stats page shows nights per step.
 - **Wildcard:** pick one or "Surprise me"; it becomes an extra tickable line on the card and is saved with the night.
 - The screen stays awake while focus mode is open.
 - The grid cards stay calm: no die, no borders, a lighter background than the band behind them, generous gaps.

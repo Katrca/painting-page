@@ -10,16 +10,16 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Paint night">
 <link rel="preload" href="fonts/NunitoSans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/YoungSerif-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=b5c7b99d">
+<link rel="stylesheet" href="style.css?v=e1ea1b85">
 </head>
 <body>
 <header class="band top">
  <div class="wrap">
   <div>
    <h1>Paint Night Card</h1>
-   <p>Roll a die or pick a card, answer three questions, paint for 10 minutes. The night counts.</p>
+   <p>Roll or pick a card, or copy a painting you love with one change. Paint for 10 minutes. The night counts.</p>
   </div>
-  <button class="roll" id="roll" type="button">Roll a card</button>
+  <div class="hero-actions"><button class="roll" id="roll" type="button">Roll a card</button><button class="roll ghost" id="copy-btn" type="button">Copy a painting</button></div>
  </div>
  <nav class="wrap jump" aria-label="Pages"><a href="#full">Full card</a><a href="#value">Value plan</a><a class="stats" href="studio.html">Studio</a><a class="stats" href="stats.html">Stats</a></nav>
 </header>
@@ -131,6 +131,7 @@
  <div class="f-body">
   <div class="f-main">
    <div class="reminders" id="rem-top"></div>
+   <div class="f-change" id="f-change" hidden></div>
    <ul class="f-list ticks" id="f-list"></ul>
    <div id="f-wild"></div>
    <div class="avoid" id="f-avoid" hidden></div>
@@ -142,10 +143,17 @@
  <div class="f-foot"><button class="link" type="button" id="stop">Stop without logging</button><button class="done" type="button" id="done">Done painting</button></div>
 </dialog>
 
+<dialog class="sheet" id="step-ask" aria-labelledby="step-title">
+ <p class="k">Optional</p>
+ <h2 id="step-title">Tonight was…</h2>
+ <div class="chips" id="step-opts"></div>
+ <div class="actions"><button class="btn ghost" type="button" id="step-skip">Skip</button></div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"><span></span><button type="button">Undo</button></div>
 
-<script src="content.js?v=2909843c"></script>
-<script src="store.js?v=6a2e491c"></script>
-<script src="app.js?v=602329fc"></script>
+<script src="content.js?v=729e6a70"></script>
+<script src="store.js?v=e521106a"></script>
+<script src="app.js?v=f92cfe6f"></script>
 </body>
 </html>

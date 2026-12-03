@@ -86,6 +86,22 @@ function render() {
       ({ label, n: log.filter(e => e.wild === id).length })),
       { label: 'No wildcard', n: log.filter(e => !e.wild).length }]);
 
+    // Toward my own: nights per step; the step painted most this month is highlighted.
+    const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime();
+    const steps = Object.entries(PNC_CONTENT.steps).map(([n, st]) => ({
+      n: +n, ...st,
+      all: log.filter(e => e.step === +n).length,
+      month: log.filter(e => e.step === +n && e.t >= monthStart).length
+    }));
+    const top = steps.reduce((a, b) => (b.month > a.month ? b : a), { month: 0 });
+    $('ladder').innerHTML = steps.map(st =>
+      `<li class="${st.n === top.n ? 'cur' : ''}"><span class="n">${st.n}</span>`
+      + `<span class="t">${esc(st.name)}${st.text ? `<small>${esc(st.text)}</small>` : ''}</span>`
+      + `<span class="c">${plural(st.all, 'night', 'nights')}</span></li>`).join('');
+    const untagged = log.filter(e => !e.step).length;
+    $('ladder-note').textContent = (top.n ? 'Highlighted: the step painted most this month. ' : '')
+      + (untagged ? `${plural(untagged, 'night', 'nights')} without a step.` : '');
+
     const day = Array(7).fill(0);
     const hour = Array(24).fill(0);
     for (const e of log) {
@@ -102,7 +118,7 @@ function render() {
 
   const shown = log.slice(-30).reverse();
   $('recent').innerHTML = shown.length ? shown.map(e =>
-    `<tr><td>${esc(fmtDay.format(e.t))}</td><td>${esc(fmtTime.format(e.t))}</td><td>${esc(PNC.CARDS[e.card] + (e.wild ? ` + ${PNC.WILDS[e.wild]}` : '') + (e.timer ? `, ${e.timer} min` : ''))}</td>`
+    `<tr><td>${esc(fmtDay.format(e.t))}</td><td>${esc(fmtTime.format(e.t))}</td><td>${esc(PNC.CARDS[e.card] + (e.change in PNC_CONTENT.copy.changes ? `: ${PNC_CONTENT.copy.changes[e.change]}` : '') + (e.wild ? ` + ${PNC.WILDS[e.wild]}` : '') + (e.timer ? `, ${e.timer} min` : '') + (e.step ? ` · step ${e.step}` : ''))}</td>`
     + `<td><button class="del" type="button" data-t="${e.t}" aria-label="Remove ${esc(fmtDay.format(e.t))} ${esc(PNC.CARDS[e.card])}">Remove</button></td></tr>`).join('')
     : '<tr><td colspan="4">Nothing yet.</td></tr>';
   $('more').hidden = log.length <= 30;
@@ -135,7 +151,9 @@ $('import').addEventListener('change', async e => {
     const incoming = (Array.isArray(data) ? data : data.log || [])
       .filter(x => x && typeof x.t === 'number' && x.card in PNC.CARDS)
       .map(x => ({ t: x.t, card: String(x.card),
-        ...(x.wild in PNC.WILDS ? { wild: x.wild } : {}), ...(x.timer > 0 ? { timer: +x.timer } : {}) }));
+        ...(x.wild in PNC.WILDS ? { wild: x.wild } : {}), ...(x.timer > 0 ? { timer: +x.timer } : {}),
+        ...([1, 2, 3].includes(x.step) ? { step: x.step } : {}),
+        ...(Number.isInteger(x.change) && x.change in PNC_CONTENT.copy.changes ? { change: x.change } : {}) }));
     const current = PNC.getLog();
     const seen = new Set(current.map(x => x.t));
     const added = incoming.filter(x => !seen.has(x.t));

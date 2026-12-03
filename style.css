@@ -195,3 +195,22 @@ legend{font-weight:700;font-size:15px;padding:0;margin-bottom:8px}
 .dots i{width:28px;height:4px;border-radius:2px;background:var(--line)}
 .dots i.on{background:var(--sh)}
 .panel.solo{max-width:760px}
+/* copy mode, step question, header actions */
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.roll.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px var(--sage)}
+.focus::backdrop{background:rgba(12,16,19,.84)}
+.f-change{margin:6px 0 4px}
+.f-label{font-weight:700;font-size:15px;margin:8px 0 8px}
+.f-change .chips span{font-size:15px}
+.chip-btn{font:inherit;font-size:15px;min-height:48px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;text-align:left}
+.chip-btn:hover{border-color:var(--sageline)}
+.chip-btn:focus-visible{outline:2px solid var(--sh);outline-offset:2px}
+#step-opts{flex-direction:column;align-items:stretch;margin-top:14px}
+.ladder{list-style:none;margin:0;padding:0;display:flex;flex-direction:column-reverse;gap:8px}
+.ladder li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line)}
+.ladder li.cur{background:var(--sagebg);border-color:var(--sageline)}
+.ladder .n{width:28px;height:28px;border-radius:50%;background:var(--sky);color:var(--shd);display:grid;place-content:center;font-weight:700;flex:none}
+.ladder li.cur .n{background:var(--acc);color:#fff}
+.ladder .t{flex:1;font-size:15px}.ladder .t small{display:block;color:var(--soft);font-size:13px}
+.ladder .c{color:var(--soft);font-size:15px;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.hero-actions{justify-content:flex-start}}

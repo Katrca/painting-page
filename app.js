@@ -8,14 +8,16 @@ const TIMERS = [0, 5, 10, 15, 20, 30];
 const REMINDERS = {
   reference: ['Reference', "Next one from this week's shortlist. One swap."],
   palette: ['Palette', "3 colors from today's palette + 1 optional accent."],
-  done: ['Done looks like', 'One sentence, so I know when to stop.']
+  done: ['Done looks like', 'One sentence, so I know when to stop.'],
+  painting: PNC_CONTENT.copy.painting
 };
 
 // Card texts are read from the page itself; wildcards and the avoid card come from content.js.
 const cards = $$('[data-card]');
 const cardEl = id => cards.find(c => c.dataset.card === id);
-const cardTitle = id => cardEl(id).querySelector('.pick').textContent;
-const cardItems = id => $$('ul li', cardEl(id)).map(li => li.innerHTML);
+const COPY = PNC_CONTENT.copy;
+const cardTitle = id => id === 'copy' ? COPY.title : cardEl(id).querySelector('.pick').textContent;
+const cardItems = id => id === 'copy' ? COPY.checks : $$('ul li', cardEl(id)).map(li => li.innerHTML);
 const WILD_IDS = Object.keys(PNC.WILDS);
 const WILD = PNC_CONTENT.wilds;
 
@@ -74,7 +76,7 @@ function start(choice) {
   if (wild === 'surprise') wild = WILD_IDS[Math.floor(Math.random() * WILD_IDS.length)];
   if (!(wild in WILD)) wild = null;
   session = {
-    card: pending.id, started: Date.now(), ticks: [], rem: [], wild, wildTick: false, avoid: choice.avoid, plan: false,
+    card: pending.id, started: Date.now(), ticks: [], rem: [], change: null, wild, wildTick: false, avoid: choice.avoid, plan: false,
     timer: choice.timer ? { min: choice.timer, endsAt: Date.now() + choice.timer * 60000, left: null } : null
   };
   save();
@@ -105,6 +107,8 @@ for (const c of cards) {
   });
 }
 
+$('copy-btn').addEventListener('click', e => openSetup('copy', e.currentTarget));
+
 roll.addEventListener('click', () => {
   const id = String(1 + Math.floor(Math.random() * 6));
   openSetup(id, cardEl(id));
@@ -120,13 +124,21 @@ const tickRow = (checked, html, attr) =>
 function renderFocus() {
   const id = session.card;
   const full = id === 'full';
+  const copy = id === 'copy';
   $('focus-title').textContent = full ? 'Full card' : cardTitle(id);
+  focus.querySelector('.f-top .k').textContent = copy ? 'Paint night · step 1 toward my own' : 'Paint night';
   focus.classList.toggle('wide', session.plan);
   $('plan-toggle').setAttribute('aria-pressed', session.plan);
   $('f-plan').hidden = !session.plan;
 
   // The full card already lists reference, palette and done-looks-like as its own questions.
-  $('rem-top').innerHTML = full ? '' : remButton('reference') + remButton('palette');
+  $('rem-top').innerHTML = full ? '' : remButton(copy ? 'painting' : 'reference') + remButton('palette');
+  $('f-change').hidden = !copy;
+  $('f-change').innerHTML = copy
+    ? `<p class="f-label" id="change-label">My one change</p><div class="chips" role="radiogroup" aria-labelledby="change-label">`
+      + COPY.changes.map((c, i) => `<label><input type="radio" name="change" value="${i}"${session.change === i ? ' checked' : ''}><span>${esc(c)}</span></label>`).join('')
+      + '</div>'
+    : '';
   $('rem-bottom').innerHTML = full ? '' : remButton('done');
 
   $('f-list').innerHTML = cardItems(id)
@@ -168,6 +180,8 @@ focus.addEventListener('change', e => {
     session.ticks = $$('[data-tick]', focus).flatMap(x => x.checked ? [+x.dataset.tick] : []);
   } else if (t.hasAttribute('data-wildtick')) {
     session.wildTick = t.checked;
+  } else if (t.name === 'change') {
+    session.change = +t.value;
   }
   save();
 });
@@ -295,6 +309,10 @@ $('done').addEventListener('click', async () => {
   const entry = { t: Date.now(), card: session.card };
   if (session.wild) entry.wild = session.wild;
   if (session.timer) entry.timer = session.timer.min;
+  if (session.card === 'copy') {
+    entry.step = 1;
+    if (session.change !== null) entry.change = session.change;
+  }
   const log = PNC.getLog();
   log.push(entry);
   if (!PNC.setLog(log)) { alert('Could not save on this device.'); return; }
@@ -304,6 +322,10 @@ $('done').addEventListener('click', async () => {
   save();
   await closeFocus();
   confetti(r.left + r.width / 2, r.top + r.height / 2);
+  if (!entry.step) {
+    const step = await askStep();
+    if (step) PNC.setLog(PNC.getLog().map(e => e.t === entry.t ? { ...e, step } : e));
+  }
   const week = PNC.thisWeek(log);
   showToast(`Logged ${PNC.CARDS[entry.card]}. ${week} this week.`, () => {
     PNC.setLog(PNC.getLog().filter(e => e.t !== entry.t));
@@ -312,6 +334,25 @@ $('done').addEventListener('click', async () => {
     openFocus(null);
   });
 });
+
+/* ---------- toward my own: optional one-tap question after Done ---------- */
+
+const stepAsk = $('step-ask');
+$('step-opts').innerHTML = Object.entries(PNC_CONTENT.steps)
+  .map(([n, st]) => `<button class="chip-btn" type="button" value="${n}">${esc(st.name)}</button>`).join('');
+stepAsk.addEventListener('click', e => {
+  const b = e.target.closest('#step-opts button');
+  if (b) stepAsk.close(b.value);
+});
+$('step-skip').addEventListener('click', () => stepAsk.close(''));
+
+function askStep() {
+  return new Promise(resolve => {
+    stepAsk.returnValue = '';
+    stepAsk.addEventListener('close', () => resolve(+stepAsk.returnValue || null), { once: true });
+    stepAsk.showModal();
+  });
+}
 
 /* ---------- toast and confetti ---------- */
 
