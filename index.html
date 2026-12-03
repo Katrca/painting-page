@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paint Night Card</title>
+<link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/NunitoSans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/YoungSerif-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Young Serif';src:url(fonts/YoungSerif-latin-ext.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Young Serif';src:url(fonts/YoungSerif-latin.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Nunito Sans';src:url(fonts/NunitoSans-latin-ext.woff2) format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Nunito Sans';src:url(fonts/NunitoSans-latin.woff2) format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* VOICE everyday, calm and warm: a painter's own studio cards
+   IDEA a deck of hand-cut cards from watercolor offcuts, numbered like die faces
+   PICTURE the six quick cards themselves, laid out as real cards with die pips
+   COLOUR white paper, purple shadow (Burnham-style) leads, pale sky support, warm window glow accent
+   TYPE Young Serif titles + Nunito Sans text
+   LAYOUT header with standing rules, then card grid 3/2/1 columns, then reference panels */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16141f);--ink:light-dark(#22202b,#ecebf3);--soft:light-dark(#5d5a6b,#b6b3c6);--sh:light-dark(#4f3f86,#b3a5ee);--shd:light-dark(#3a2e66,#d6cdfb);--sky:light-dark(#edf1f8,#221f31);--card:light-dark(#ffffff,#1d1a2a);--line:light-dark(#dcd8e8,#353049);--glow:light-dark(#f2b04a,#f2b04a);--glowbg:light-dark(#fff4e0,#3a2e18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.08;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(34px,5vw,50px);text-wrap:balance}
+h2{font-size:clamp(24px,3vw,30px);margin-bottom:14px}
+h3{font-size:20px}
+p{margin:0 0 10px}
+a{color:var(--sh)}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--sh);color:#fff}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.top p{color:#e9e4fb;font-size:17px;margin-top:10px}
+.roll{font:700 16px "Nunito Sans",sans-serif;background:var(--glow);color:#2b1d05;border:0;border-radius:999px;padding:13px 22px;min-height:44px;cursor:pointer}
+.roll:hover{filter:brightness(1.05)}.roll:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+.every{margin:24px 0 0;font-size:15px;font-weight:700;color:#fff}
+.rule{background:rgba(242,176,74,.2);border:1.5px solid var(--glow);border-radius:12px;padding:12px 14px;color:#fff}
+.rule b{display:block;font-size:15px;color:#ffd998}.rule span{font-size:14px;color:#f3efff}
+.deck{background:var(--sky)}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.jump a{color:#fff;text-decoration:none;font-size:14px;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:8px 14px;min-height:36px;display:inline-flex;align-items:center}
+.jump a:hover{background:rgba(255,255,255,.14)}
+html{scroll-padding-top:16px;scroll-behavior:smooth}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px;transition:transform .25s,box-shadow .25s}
+.card.on{box-shadow:0 0 0 3px var(--glow);transform:translateY(-3px)}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.die{width:40px;height:40px;flex:none;border:1.5px solid var(--sh);border-radius:9px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:5px}
+.die i{width:7px;height:7px;border-radius:50%;background:var(--sh);place-self:center}
+.card ul,.list{list-style:none;margin:0;padding:0}
+.card li{padding:9px 0 9px 26px;border-top:1px solid var(--line);position:relative;font-size:15px}
+.card li::before{content:"";position:absolute;left:2px;top:14px;width:13px;height:13px;border:1.5px solid var(--soft);border-radius:4px}
+.card li b,.list b{color:var(--shd)}
+.note{font-size:14px;color:var(--soft);margin-top:14px}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--card)}
+.panel+.panel{margin-top:18px}
+.list li{padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.list li:first-child{border-top:0}
+.chk li{padding-left:26px;position:relative}
+.chk li::before{content:"";position:absolute;left:2px;top:13px;width:13px;height:13px;border:1.5px solid var(--soft);border-radius:4px}
+.tag{display:inline-block;font-size:13px;color:var(--soft);margin-left:6px}
+.glow{background:var(--glowbg);border-color:color-mix(in srgb,var(--glow) 55%,transparent)}
+.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:14px 0}
+.thumbs figure{margin:0}.thumbs svg{width:100%;height:auto;border-radius:8px;display:block}
+.thumbs figcaption{font-size:14px;margin-top:6px}.thumbs figcaption b{display:block}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.foot{font-size:14px;color:var(--soft);padding-top:0}
+@media(max-width:900px){.cards,.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.thumbs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cards,.grid3,.rules{grid-template-columns:minmax(0,1fr)}.top .wrap{grid-template-columns:minmax(0,1fr)}.roll{justify-self:start}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card.on{transform:none}}
+@media print{.roll,.jump{display:none}.top{background:#fff;color:#000}.top p,.every,.rule,.rule b,.rule span{color:#000}.card,.panel{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div class="wrap">
+  <div>
+   <h1>Paint Night Card</h1>
+   <p>Roll a die, answer three questions, paint for 10 minutes. The night counts.</p>
+  </div>
+  <button class="roll" id="roll" type="button">Roll a card</button>
+ </div>
+ <p class="wrap every">Every paint night</p>
+ <div class="wrap rules">
+  <div class="rule"><b>Done looks like</b><span>One sentence, so I know when to stop.</span></div>
+  <div class="rule"><b>Palette</b><span>3 colors from today's palette + 1 optional accent.</span></div>
+  <div class="rule"><b>Reference</b><span>Next one from this week's shortlist. One swap.</span></div>
+ </div>
+ <nav class="wrap jump" aria-label="Jump to"><a href="#full">Full card</a><a href="#wild">Wildcards</a><a href="#copy">Copy with one change</a><a href="#value">Value plan</a></nav>
+</header>
+
+<section class="band deck">
+ <div class="wrap">
+  <h2>Quick cards</h2>
+  <div class="cards" id="cards">
+   <article class="card" data-n="1"><div class="head"><div class="die"></div><h3>1 · Structure</h3></div><ul>
+    <li><b>Crop:</b> what's in, what's out, where the house sits (off-center is safer).</li>
+    <li><b>Darkest dark:</b> where is it? House against sky, or sky against house?</li>
+    <li><b>Leave one out:</b> one thing from the photo I'm leaving out.</li></ul></article>
+   <article class="card" data-n="2"><div class="head"><div class="die"></div><h3>2 · Mood</h3></div><ul>
+    <li><b>Sky mood, in one word:</b> glowy, stormy, calm, sunset...</li>
+    <li><b>Warm against cool:</b> which is warm, which is cool? Warm house, cool sky, or the other way round.</li>
+    <li><b>Glow:</b> where's the lightest light? Decide it first and protect it.</li></ul></article>
+   <article class="card" data-n="3"><div class="head"><div class="die"></div><h3>3 · Light and shape</h3></div><ul>
+    <li><b>Leave one out:</b> one thing from the photo I'm leaving out.</li>
+    <li><b>Darkest dark:</b> where is it? House against sky, or sky against house?</li>
+    <li><b>Glow:</b> where's the lightest light? Decide it first and protect it.</li></ul></article>
+   <article class="card" data-n="4"><div class="head"><div class="die"></div><h3>4 · Scene</h3></div><ul>
+    <li><b>Crop:</b> what's in, what's out, where the house sits (off-center is safer).</li>
+    <li><b>Sky mood, in one word:</b> glowy, stormy, calm, sunset...</li>
+    <li><b>Warm against cool:</b> which is warm, which is cool? Warm house, cool sky, or the other way round.</li></ul></article>
+   <article class="card" data-n="5"><div class="head"><div class="die"></div><h3>5 · Shape and color</h3></div><ul>
+    <li><b>Crop:</b> what's in, what's out, where the house sits (off-center is safer).</li>
+    <li><b>Leave one out:</b> one thing from the photo I'm leaving out.</li>
+    <li><b>Warm against cool:</b> which is warm, which is cool? Warm house, cool sky, or the other way round.</li></ul></article>
+   <article class="card" data-n="6"><div class="head"><div class="die"></div><h3>6 · Value and mood</h3></div><ul>
+    <li><b>Darkest dark:</b> where is it? House against sky, or sky against house?</li>
+    <li><b>Sky mood, in one word:</b> glowy, stormy, calm, sunset...</li>
+    <li><b>Glow:</b> where's the lightest light? Decide it first and protect it.</li></ul></article>
+  </div>
+  <p class="note">Portraits: read "sky mood" as "mood of the light". Interrupted? Sticky note with the plan, painting in the drawer.</p>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap two">
+  <div class="panel" id="full">
+   <h2>Full card · energy nights</h2>
+   <ul class="list chk">
+    <li><b>Reference:</b> the next one from my folder. No scrolling for a better one.</li>
+    <li><b>Crop:</b> what's in, what's out, where the house sits.</li>
+    <li><b>Sky mood, in one word:</b> glowy, stormy, calm, sunset...</li>
+    <li><b>Value plan:</b> mostly light or mostly dark? Where's the darkest dark?</li>
+    <li><b>Palette:</b> which colors from today's palette? Whole palette allowed.</li>
+    <li><b>Simplify:</b> one thing from the photo I'm leaving out.</li>
+    <li><b>Done looks like:</b> one sentence, so I know when to stop.</li>
+   </ul>
+   <p class="note">The session counts if I made the decisions, however the painting turns out.</p>
+  </div>
+  <div>
+   <div class="panel glow" id="wild">
+    <h2>Wildcards</h2>
+    <ul class="list">
+     <li><b>One mark rule:</b> biggest brush only, or separate strokes with no blending.</li>
+     <li><b>One accent:</b> a single spot of strong color, everything else muted.</li>
+     <li><b>Notan (1 minute):</b> stamp-sized, black and white. Does it still read clearly?</li>
+    </ul>
+   </div>
+   <div class="panel">
+    <h2>Avoid card</h2>
+    <p class="note" style="margin-top:0">10 seconds, after the pencil sketch.</p>
+    <ul class="list">
+     <li><b>Nothing in the center:</b> not the house, not the horizon.</li>
+     <li><b>No equal spacing:</b> trees, windows, posts vary in size and gap.</li>
+     <li><b>No kissing shapes:</b> overlap clearly or leave a clear gap.</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band deck">
+ <div class="wrap">
+  <h2 id="value">Value plan</h2>
+  <p>One value takes about two-thirds of the picture, a second most of the rest, the third is a small accent. Glow only works when a small light sits in more dark.</p>
+  <div class="thumbs">
+   <figure><svg viewBox="0 0 140 100" role="img" aria-label="Mostly light"><rect width="140" height="100" fill="#E9E7E1"/><rect y="76" width="140" height="24" fill="#BDBAB2"/><rect x="85" y="62" width="20" height="14" fill="#3B3A37"/><polygon points="81,62 95,51 109,62" fill="#3B3A37"/></svg><figcaption><b>Mostly light</b>small dark house</figcaption></figure>
+   <figure><svg viewBox="0 0 140 100" role="img" aria-label="Mostly dark"><rect width="140" height="100" fill="#55534E"/><ellipse cx="40" cy="58" rx="26" ry="6" fill="#EDE0BE"/><rect y="70" width="140" height="30" fill="#2F2E2C"/><rect x="85" y="56" width="22" height="14" fill="#1F1E1D"/><polygon points="81,56 96,44 111,56" fill="#1F1E1D"/><rect x="93" y="60" width="5" height="5" fill="#F3D98A"/></svg><figcaption><b>Mostly dark</b>small glow, lit window</figcaption></figure>
+   <figure><svg viewBox="0 0 140 100" role="img" aria-label="Mostly mid"><rect width="140" height="100" fill="#A8A59D"/><rect y="64" width="140" height="10" fill="#B9B6AE"/><rect y="74" width="140" height="26" fill="#8F8C84"/><rect x="28" y="60" width="20" height="14" fill="#45443F"/><polygon points="24,60 38,49 52,60" fill="#45443F"/></svg><figcaption><b>Mostly mid</b>misty, calm</figcaption></figure>
+   <figure><svg viewBox="0 0 140 100" role="img" aria-label="Equal amounts"><rect width="140" height="33" fill="#E9E7E1"/><rect y="33" width="140" height="34" fill="#A8A59D"/><rect y="67" width="140" height="33" fill="#3B3A37"/><rect x="60" y="53" width="20" height="14" fill="#6B6964"/><polygon points="56,53 70,42 84,53" fill="#6B6964"/></svg><figcaption><b>Equal amounts</b>busy, no mood. Avoid.</figcaption></figure>
+  </div>
+  <p class="note">Three contrasts: light or dark, warm or cool, rich or dull. For each, decide which side dominates; the other stays small.</p>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap grid3">
+  <div class="panel">
+   <h3 style="margin-bottom:10px">Paint nights</h3>
+   <ul class="list">
+    <li><b>Goal:</b> one a week, two is a bonus.</li>
+    <li><b>Card test:</b> lid off, try a quick card. Can answer it? Paint 10 minutes. Can't, or even tidying feels too much? Rest night.</li>
+    <li><b>Sunday check-in:</b> none yet this week? Tonight matters most.</li>
+    <li><b>Small:</b> postcard size, about 30 minutes.</li>
+    <li><b>Crochet</b> still counts as a win on other nights.</li>
+   </ul>
+  </div>
+  <div class="panel">
+   <h3 style="margin-bottom:10px">Palettes</h3>
+   <ul class="list">
+    <li><b>Follows the subject:</b> houses → primary, portraits → portrait, seascapes → seascape.</li>
+    <li><b>Frozen</b> as they are. No testing, no rearranging.</li>
+    <li><b>One swap per 10 paintings,</b> decided on a relaxed day.</li>
+    <li><b>Guest palette of the month:</b> any palette I own, picked with the weekly shortlist.</li>
+   </ul>
+  </div>
+  <div class="panel">
+   <h3 style="margin-bottom:10px">References</h3>
+   <ul class="list">
+    <li><b>Save for usefulness,</b> not love: one building, interesting sky, an obvious dark.</li>
+    <li><b>Two boards:</b> houses and skies. Combine one of each.</li>
+    <li><b>Weekly shortlist</b> of 3, picked when relaxed.</li>
+    <li><b>No-feeling night:</b> copy a painting I love, with one change.</li>
+   </ul>
+  </div>
+  <div class="panel" id="copy">
+   <h3 style="margin-bottom:10px">Copy with one change</h3>
+   <ul class="list">
+    <li>Different sky, time of day or season</li>
+    <li>Swap the house for one from my own reference</li>
+    <li>My own 3-color palette, or a new crop</li>
+    <li>Redo it in gouache, or as pen and wash</li>
+    <li>Leave half the details out, keep the mood</li>
+   </ul>
+  </div>
+  <div class="panel">
+   <h3 style="margin-bottom:10px">Toward my own</h3>
+   <ul class="list">
+    <li><b>1.</b> Copy with one change</li>
+    <li><b>2.</b> My reference, borrowed treatment</li>
+    <li><b>3.</b> Fully my own: reference, decisions, style</li>
+   </ul>
+  </div>
+  <div class="panel">
+   <h3 style="margin-bottom:10px">Learning</h3>
+   <ul class="list">
+    <li><a href="https://mitchalbala.com/video-exploring-composition-though-shape-notan/">Albala: composition through shape and notan</a> (video)</li>
+    <li><b>Albala's Workbook:</b> one lesson on a relaxed day, used as the next paint night's wildcard.</li>
+    <li><b>Ian Roberts, Mastering Composition:</b> maybe, after the workbook.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+<p class="band foot wrap">Printed? Cut the six quick cards out and keep them in the tin on the paint tray.</p>
+
+<script>
+{
+const P={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
+const cards=[...document.querySelectorAll('.card')];
+for(const c of cards){
+ const n=+c.dataset.n,d=c.querySelector('.die');
+ d.setAttribute('aria-label','Die face '+n);
+ d.innerHTML=P[n].map(k=>'<i style="grid-area:'+(Math.ceil(k/3))+'/'+(((k-1)%3)+1)+'"></i>').join('');
+}
+const btn=document.getElementById('roll');
+btn.addEventListener('click',()=>{
+ const n=1+Math.floor(Math.random()*6);
+ cards.forEach(c=>c.classList.toggle('on',+c.dataset.n===n));
+ const t=cards[n-1];
+ t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+ btn.textContent='Rolled '+n+' · roll again';
+});
+}
+</script>
+</body>
+</html>
