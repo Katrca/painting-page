@@ -28,8 +28,9 @@ History is kept in the browser's localStorage only; see `TODO.md` for syncing.
   When the timer ends it only shows it; it never blocks or closes anything.
 - **Wildcard:** pick one or "Surprise me"; it becomes an extra tickable line on the card and is saved with the night.
 - The screen stays awake while focus mode is open.
-- The grid cards stay calm: no die, no borders, a lighter background than the band behind them, generous gaps,
-  no checkboxes (those live in focus mode).
+- The grid cards stay calm: no die, no borders, a lighter background than the band behind them, generous gaps.
+  Their questions read as a checklist (empty squares, dividers) but can't be ticked; ticking only happens in focus mode.
+- Info panels (not the cards) highlight on tap as a reading aid, one at a time. Panels in a grid are all the same size.
 
 ## Look
 

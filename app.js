@@ -326,5 +326,17 @@ function confetti(x, y) {
   })(start);
 }
 
+// Info panels: a tap highlights one as a reading aid.
+const infoPanels = $$('.panel:not([data-card])');
+for (const p of infoPanels) {
+  p.dataset.lit = '';
+  p.addEventListener('click', e => {
+    if (e.target.closest('a')) return;
+    const on = !p.classList.contains('lit');
+    infoPanels.forEach(x => x.classList.remove('lit'));
+    p.classList.toggle('lit', on);
+  });
+}
+
 if (session) openFocus(null);
 }

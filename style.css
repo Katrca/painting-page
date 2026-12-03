@@ -41,7 +41,6 @@ html{scroll-padding-top:16px;scroll-behavior:smooth}
 .card h3{margin-bottom:10px}
 .pick{all:unset;cursor:pointer;display:flex;align-items:center;min-height:44px;line-height:1.08}
 .card ul,.list{list-style:none;margin:0;padding:0}
-.card li{font-size:15px;padding:5px 0}
 .card li b,.list b{color:var(--shd)}
 #full{cursor:pointer}
 .ticks label{display:flex;gap:12px;align-items:flex-start;padding:12px 0;min-height:48px;cursor:pointer}
@@ -58,6 +57,13 @@ html{scroll-padding-top:16px;scroll-behavior:smooth}
 .list li{padding:8px 0;border-top:1px solid var(--line);font-size:15px}
 .list li:first-child{border-top:0}
 .list.ticks li{padding:0}
+/* grid cards read as a checklist; ticking only happens in focus mode */
+[data-card] li{font-size:15px;padding:9px 0 9px 26px;border-top:1px solid var(--line);position:relative}
+[data-card] li::before{content:"";position:absolute;left:1px;top:13px;width:13px;height:13px;border:1.5px solid var(--soft);border-radius:4px}
+.grid3{grid-auto-rows:1fr}
+.grid3>.panel{margin-top:0}
+.panel.lit{background:var(--sagebg);border-color:var(--sageline);box-shadow:0 0 0 1px var(--sageline)}
+.panel[data-lit]{cursor:pointer;transition:background .2s,box-shadow .2s}
 .tag{display:inline-block;font-size:13px;color:var(--soft);margin-left:6px}
 .glow{background:var(--sagebg);border-color:var(--sageline)}
 .thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:14px 0}
