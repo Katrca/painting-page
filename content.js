@@ -13,7 +13,8 @@ const PNC_CONTENT = (() => {
     leaveout: { name: 'Leave one thing out', label: 'Leave one out', skill: 'Composition',
       ask: 'Which detail from the photo am I dropping?', line: "one thing from the photo I'm leaving out." },
     horizon: { name: 'Horizon line', skill: 'Composition', ask: 'Low (big sky) or high?' },
-    overlap: { name: 'Overlap for depth', skill: 'Composition', ask: 'Does something sit in front of something else?' },
+    overlap: { name: 'Overlap for depth', skill: 'Composition', ask: 'Does something sit in front of something else?',
+      line: 'does something sit in front of something else?' },
 
     darkest: { name: 'Darkest dark', skill: 'Value', ask: 'Where is the darkest spot? House against sky, or sky against house?',
       line: 'where is it? House against sky, or sky against house?' },
@@ -21,18 +22,21 @@ const PNC_CONTENT = (() => {
       line: "mostly light or mostly dark? Where's the darkest dark?" },
     glow: { name: "Where's the glow?", label: 'Glow', skill: 'Value', ask: 'Where is the lightest light, and how do I protect it?',
       line: "where's the lightest light? Decide it first and protect it." },
-    groups: { name: '3 to 4 value groups', skill: 'Value', ask: 'Can I sort everything into light, mid and dark?' },
+    groups: { name: '3 to 4 value groups', label: 'Value groups', skill: 'Value', ask: 'Can I sort everything into light, mid and dark?',
+      line: 'can I sort everything into light, mid and dark? 3 to 4 groups, no more.' },
     notan: { name: 'Notan', label: 'Notan (1 minute)', skill: 'Value',
       ask: 'Does a 1-minute black-and-white sketch still read clearly? Tests crop, value plan and darkest dark together.',
       line: 'stamp-sized, black and white. Does it still read clearly?' },
 
     warmcool: { name: 'Warm against cool', skill: 'Color', ask: 'Which is warm, which is cool?',
       line: 'which is warm, which is cool? Warm house, cool sky, or the other way round.' },
-    richdull: { name: 'Rich or dull', skill: 'Color', ask: 'Mostly rich or mostly muted color?' },
+    richdull: { name: 'Rich or dull', skill: 'Color', ask: 'Mostly rich or mostly muted color?',
+      line: 'mostly rich or mostly muted color? Pick one to dominate.' },
     accent: { name: 'One accent', skill: 'Color', ask: 'Where does the single strong color go?',
       line: 'a single spot of strong color, everything else muted.' },
 
-    edge: { name: 'Sharpest edge', skill: 'Edges and marks', ask: 'Is the sharpest edge on the house, softer edges elsewhere?' },
+    edge: { name: 'Sharpest edge', skill: 'Edges and marks', ask: 'Is the sharpest edge on the house, softer edges elsewhere?',
+      line: 'where is it? Sharp on the main subject, softer everywhere else.' },
     mark: { name: 'One mark rule', skill: 'Edges and marks', ask: 'Biggest brush only, or separate strokes with no blending?',
       line: 'biggest brush only, or separate strokes with no blending.' },
 
@@ -56,6 +60,9 @@ const PNC_CONTENT = (() => {
     4: { title: '4 · Scene', items: ['crop', 'skymood', 'warmcool'] },
     5: { title: '5 · Shape and color', items: ['crop', 'leaveout', 'warmcool'] },
     6: { title: '6 · Value and mood', items: ['darkest', 'skymood', 'glow'] },
+    7: { title: '7 · Depth and edges', items: ['overlap', 'edge', 'crop'] },
+    8: { title: '8 · Simple values', items: ['groups', 'glow', 'leaveout'] },
+    9: { title: '9 · Color mood', items: ['richdull', 'warmcool', 'skymood'] },
     full: { title: 'Full card · energy nights', items: [
       { id: 'reference', line: 'the next one from my folder. No scrolling for a better one.' },
       { id: 'crop', line: "what's in, what's out, where the house sits." },
@@ -75,10 +82,22 @@ const PNC_CONTENT = (() => {
     return { id: o.id, label: o.label || c.label || c.name, line: o.line || c.line || c.ask, skill: c.skill };
   };
   const cardItems = id => cards[id].items.map(item);
-  const used = new Set([...Object.values(cards).flatMap(c => c.items.map(it => item(it).id)), ...wildIds, ...avoidIds]);
+  const quickIds = Object.keys(cards).filter(k => k !== 'full');
+  const reminders = ['reference', 'palette', 'done'];
+  const usedOn = id => {
+    const where = [];
+    if (reminders.includes(id)) where.push('Every card');
+    else if (cards.full.items.some(it => item(it).id === id)) where.push('Full');
+    const nums = quickIds.filter(k => cards[k].items.some(it => item(it).id === id));
+    if (nums.length) where.push(nums.join(', '));
+    if (wildIds.includes(id)) where.push('Wildcard');
+    if (avoidIds.includes(id)) where.push('Avoid card');
+    return where.join(', ');
+  };
+  const used = new Set(Object.keys(checks).filter(id => usedOn(id)));
 
   return {
-    checks, skills, cards, cardItems, used,
+    checks, skills, cards, quickIds, cardItems, used, usedOn,
     wilds: Object.fromEntries(wildIds.map(id => [id, { name: item(id).label, text: item(id).line }])),
     avoid: avoidIds.map(id => ({ name: item(id).label, text: item(id).line })),
     // Copy mode: copying someone else's painting with one change (step 1 toward my own).

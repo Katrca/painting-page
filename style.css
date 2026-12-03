@@ -214,3 +214,9 @@ legend{font-weight:700;font-size:15px;padding:0;margin-bottom:8px}
 .ladder .t{flex:1;font-size:15px}.ladder .t small{display:block;color:var(--soft);font-size:13px}
 .ladder .c{color:var(--soft);font-size:15px;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.hero-actions{justify-content:flex-start}}
+/* studio: all checks */
+.library li{display:block}
+.lib-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.lib-head small{font-size:13px;color:var(--soft);white-space:nowrap}
+.library li.unused,.library li.unused b{color:var(--soft)}
+.library li.unused small{font-style:italic}

@@ -15,7 +15,7 @@ const REMINDERS = {
 // Every card is built from the checks library in content.js.
 const LIB = PNC_CONTENT;
 const cardLine = it => `<b>${it.label}:</b> ${it.line}`;
-$('cards').innerHTML = ['1', '2', '3', '4', '5', '6'].map(id =>
+$('cards').innerHTML = LIB.quickIds.map(id =>
   `<article class="card" data-card="${id}"><h3><button type="button" class="pick">${LIB.cards[id].title}</button></h3>`
   + `<ul>${LIB.cardItems(id).map(it => `<li>${cardLine(it)}</li>`).join('')}</ul></article>`).join('');
 $('full-list').innerHTML = LIB.cardItems('full').map(it => `<li>${cardLine(it)}</li>`).join('');
@@ -117,7 +117,7 @@ for (const c of cards) {
 $('copy-btn').addEventListener('click', e => openSetup('copy', e.currentTarget));
 
 roll.addEventListener('click', () => {
-  const id = String(1 + Math.floor(Math.random() * 6));
+  const id = LIB.quickIds[Math.floor(Math.random() * LIB.quickIds.length)];
   openSetup(id, cardEl(id));
 });
 

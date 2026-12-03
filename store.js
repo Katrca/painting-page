@@ -2,10 +2,9 @@
 const PNC = (() => {
   const KEYS = { session: 'pnc.session.v1', prefs: 'pnc.prefs.v1', log: 'pnc.log.v1' };
   const CARDS = {
-    1: '1 · Structure', 2: '2 · Mood', 3: '3 · Light and shape',
-    4: '4 · Scene', 5: '5 · Shape and color', 6: '6 · Value and mood',
+    ...Object.fromEntries(PNC_CONTENT.quickIds.map(id => [id, PNC_CONTENT.cards[id].title])),
     full: 'Full card',
-    copy: 'Copy with one change'
+    copy: PNC_CONTENT.copy.title
   };
   const WILDS = { mark: 'One mark rule', accent: 'One accent', notan: 'Notan' };
   const read = (key, fallback) => {
