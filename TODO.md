@@ -26,6 +26,9 @@ Keep every item opt-in and out of the low-energy path (see CLAUDE.md, "simple an
 - **Focus decks.** Composition is the first focus. Others: value, colour temperature, edges, mark-making,
   drawing and proportion, perspective, portrait light. A focus = its own 6 quick cards, full card and wildcards.
   Picked for a few weeks on a relaxed day, like the guest palette. Stats per focus.
+  Built from the skill of each check in `content.js`; needs a few more checks per skill first
+  (today: Value 5, Composition 4, Color 4, Edges and marks 2, Mood 1).
+- **Stats by skill.** Count the skills of each night's checks, to see what's practised and what isn't.
 - **Minimum night.** A 5-minute notan or value thumbnail counts, between a quick card and a rest night.
 - **References from a board (decide later).** Show the next reference from a saved board instead of searching.
   Pinterest: a board's `.rss` feed works (newest 25 pins, images included) but can't be read from the browser,

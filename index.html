@@ -27,32 +27,7 @@
 <section class="band deck">
  <div class="wrap">
   <h2>Quick cards</h2>
-  <div class="cards" id="cards">
-   <article class="card" data-card="1"><h3><button type="button" class="pick">1 · Structure</button></h3><ul>
-    <li><b>Crop:</b> what's in, what's out, where the house sits (off-center is safer).</li>
-    <li><b>Darkest dark:</b> where is it? House against sky, or sky against house?</li>
-    <li><b>Leave one out:</b> one thing from the photo I'm leaving out.</li></ul></article>
-   <article class="card" data-card="2"><h3><button type="button" class="pick">2 · Mood</button></h3><ul>
-    <li><b>Sky mood, in one word:</b> glowy, stormy, calm, sunset...</li>
-    <li><b>Warm against cool:</b> which is warm, which is cool? Warm house, cool sky, or the other way round.</li>
-    <li><b>Glow:</b> where's the lightest light? Decide it first and protect it.</li></ul></article>
-   <article class="card" data-card="3"><h3><button type="button" class="pick">3 · Light and shape</button></h3><ul>
-    <li><b>Leave one out:</b> one thing from the photo I'm leaving out.</li>
-    <li><b>Darkest dark:</b> where is it? House against sky, or sky against house?</li>
-    <li><b>Glow:</b> where's the lightest light? Decide it first and protect it.</li></ul></article>
-   <article class="card" data-card="4"><h3><button type="button" class="pick">4 · Scene</button></h3><ul>
-    <li><b>Crop:</b> what's in, what's out, where the house sits (off-center is safer).</li>
-    <li><b>Sky mood, in one word:</b> glowy, stormy, calm, sunset...</li>
-    <li><b>Warm against cool:</b> which is warm, which is cool? Warm house, cool sky, or the other way round.</li></ul></article>
-   <article class="card" data-card="5"><h3><button type="button" class="pick">5 · Shape and color</button></h3><ul>
-    <li><b>Crop:</b> what's in, what's out, where the house sits (off-center is safer).</li>
-    <li><b>Leave one out:</b> one thing from the photo I'm leaving out.</li>
-    <li><b>Warm against cool:</b> which is warm, which is cool? Warm house, cool sky, or the other way round.</li></ul></article>
-   <article class="card" data-card="6"><h3><button type="button" class="pick">6 · Value and mood</button></h3><ul>
-    <li><b>Darkest dark:</b> where is it? House against sky, or sky against house?</li>
-    <li><b>Sky mood, in one word:</b> glowy, stormy, calm, sunset...</li>
-    <li><b>Glow:</b> where's the lightest light? Decide it first and protect it.</li></ul></article>
-  </div>
+  <div class="cards" id="cards"></div>
   <p class="note">Tap a card to paint with it, or roll. Portraits: read "sky mood" as "mood of the light". Interrupted? Sticky note with the plan, painting in the drawer.</p>
  </div>
 </section>
@@ -61,15 +36,7 @@
  <div class="wrap">
   <div class="panel solo" id="full" data-card="full">
    <h2><button type="button" class="pick">Full card · energy nights</button></h2>
-   <ul class="list">
-    <li><b>Reference:</b> the next one from my folder. No scrolling for a better one.</li>
-    <li><b>Crop:</b> what's in, what's out, where the house sits.</li>
-    <li><b>Sky mood, in one word:</b> glowy, stormy, calm, sunset...</li>
-    <li><b>Value plan:</b> mostly light or mostly dark? Where's the darkest dark?</li>
-    <li><b>Palette:</b> which colors from today's palette? Whole palette allowed.</li>
-    <li><b>Simplify:</b> one thing from the photo I'm leaving out.</li>
-    <li><b>Done looks like:</b> one sentence, so I know when to stop.</li>
-   </ul>
+   <ul class="list" id="full-list"></ul>
    <p class="note">The session counts if I made the decisions, however the painting turns out.</p>
   </div>
  </div>
@@ -152,8 +119,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span></span><button type="button">Undo</button></div>
 
-<script src="content.js?v=729e6a70"></script>
+<script src="content.js?v=b32ec919"></script>
 <script src="store.js?v=e521106a"></script>
-<script src="app.js?v=f92cfe6f"></script>
+<script src="app.js?v=76bc41b5"></script>
 </body>
 </html>

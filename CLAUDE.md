@@ -1,7 +1,7 @@
 # Paint Night Card
 
 A static page (GitHub Pages, `Katrca/painting-page`, served at https://painting.kopina.si through Cloudflare).
-No build step: `index.html`, `studio.html`, `stats.html`, `style.css`, `content.js` (wildcards, avoid card),
+No build step: `index.html`, `studio.html`, `stats.html`, `style.css`, `content.js` (the checks library),
 `store.js`, `app.js`, `studio.js`, `stats.js`.
 History is kept in the browser's localStorage only; see `TODO.md` for syncing.
 
@@ -52,6 +52,13 @@ A busy screen is overwhelming exactly on the nights the page is needed most.
 - **Pages:** the card page holds only what's needed at the easel (quick cards, full card, value plan).
   The Studio page is information only (rules and plans, grouped in sections). Challenges get their own page.
   Stats has its own page.
+
+## Checks library
+
+`content.js` is the master copy of every painting check (name, question, skill) and of the cards built from them:
+quick cards, full card, wildcards, avoid card, copy mode. Change wording there, never in the HTML.
+The old "Painting Checks Library" doc on claude.ai is no longer the source; port anything new from it into
+`content.js`. Checks not on any card yet stay in the library for future cards and focus decks.
 
 ## Look
 

@@ -12,12 +12,19 @@ const REMINDERS = {
   painting: PNC_CONTENT.copy.painting
 };
 
-// Card texts are read from the page itself; wildcards and the avoid card come from content.js.
+// Every card is built from the checks library in content.js.
+const LIB = PNC_CONTENT;
+const cardLine = it => `<b>${it.label}:</b> ${it.line}`;
+$('cards').innerHTML = ['1', '2', '3', '4', '5', '6'].map(id =>
+  `<article class="card" data-card="${id}"><h3><button type="button" class="pick">${LIB.cards[id].title}</button></h3>`
+  + `<ul>${LIB.cardItems(id).map(it => `<li>${cardLine(it)}</li>`).join('')}</ul></article>`).join('');
+$('full-list').innerHTML = LIB.cardItems('full').map(it => `<li>${cardLine(it)}</li>`).join('');
+
 const cards = $$('[data-card]');
 const cardEl = id => cards.find(c => c.dataset.card === id);
 const COPY = PNC_CONTENT.copy;
 const cardTitle = id => id === 'copy' ? COPY.title : cardEl(id).querySelector('.pick').textContent;
-const cardItems = id => id === 'copy' ? COPY.checks : $$('ul li', cardEl(id)).map(li => li.innerHTML);
+const cardItems = id => id === 'copy' ? COPY.checks : LIB.cardItems(id).map(cardLine);
 const WILD_IDS = Object.keys(PNC.WILDS);
 const WILD = PNC_CONTENT.wilds;
 
