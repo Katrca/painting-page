@@ -11,20 +11,23 @@ Roughly 60:30:10: a pale base, dusty blue for the header and text accents, and s
 
 | Role | Light | Dark | CSS variable | Where |
 |---|---|---|---|---|
-| Base 60% | `#EEF1F2` | `#1C2226` | `--sky` | Quick cards and value plan bands |
-| Page | `#F7F8F7` | `#15191C` | `--bg` | Page background |
-| Cards | `#FFFFFF` | `#20272C` | `--card` | Cards and panels |
+| Base 60% | `#DFE6E9` | `#1C2226` | `--sky` | Quick cards and value plan bands |
+| Page | `#E9EEF0` | `#15191C` | `--bg` | Page background |
+| Cards | `#F2F5F0` | `#20272C` | `--card` | Cards and panels |
 | Dusty blue 30% | `#5C7489` | `#3D4F5E` | `--hdr` | Header band (white text on it) |
 | Dusty blue, text | `#5C7489` | `#9FB4C6` | `--sh` | Links, die outline |
 | Dusty blue, deep | `#3E5263` | `#C9D7E3` | `--shd` | Bold labels in lists |
-| Sage | `#B4C2AA` | `#B4C2AA` | `--sage` | Roll button, rule box borders |
+| Sage | `#B4C2AA` | `#B4C2AA` | `--sage` | Roll and Done buttons, rule box borders, ticked checkboxes and ticked rule boxes |
 | Sage ink | `#26331F` | `#26331F` | `--sageink` | Text on the sage button |
 | Sage tint | `#DFE6DA` | `#27302A` | `--sagebg` | Wildcards panel |
 | Sage line | `#B4C2AA` | `#6F8467` | `--sageline` | Wildcards panel border |
-| Dusty rose 10% | `#C9958F` | `#D9A9A3` | `--acc` | Die pips, rolled-card ring, underline under section titles, favicon brush tip |
+| Dusty rose 10% | `#C9958F` | `#D9A9A3` | `--acc` | Die pips, ring around the selected card, underline under section titles, favicon brush tip |
 | Text | `#23292E` | `#E8ECEF` | `--ink` | Body text |
 | Soft text | `#5A636B` | `#AAB4BC` | `--soft` | Notes, checkbox outlines |
-| Lines | `#D5DDE1` | `#33404A` | `--line` | Dividers and borders |
+| Lines | `#C9D3D8` | `#33404A` | `--line` | Dividers and borders |
+
+Stats charts use the dusty blue text colour (`--sh`) for bars, `--shd` for the bar under the finger.
+Confetti mixes the page's own colours: blue, sage, rose and the pale tints.
 
 Header text: rule labels `#DCE6D5`, rule text `#F0F4F6`, intro `#E3EAF0`.
 
@@ -32,6 +35,7 @@ The small house sketches in the value plan keep their own greys and the warm lit
 
 ### Rules for later changes
 
+- No pure white surfaces: the page is dusty blue mist, cards are sage-tinged paper. White is only for text on the header blue.
 - Keep the rose for small marks only. Don't put it on buttons or large areas.
 - New buttons use sage with sage ink text.
 - New tinted panels use the sage tint, or the base band colour.

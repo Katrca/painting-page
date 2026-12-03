@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paint night stats</title>
+<link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5c7489">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Paint night">
+<link rel="preload" href="fonts/NunitoSans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/YoungSerif-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band top">
+ <div class="wrap">
+  <div>
+   <h1>Paint night stats</h1>
+   <p>Every "Done painting", saved on this device only.</p>
+  </div>
+ </div>
+ <nav class="wrap jump" aria-label="Pages"><a href="./">← Back to the card</a></nav>
+</header>
+
+<main id="main">
+<section class="band deck">
+ <div class="wrap tiles">
+  <div class="tile"><div class="k">Paint nights</div><div class="v" id="total">0</div><div class="s" id="since">&nbsp;</div></div>
+  <div class="tile"><div class="k">This week</div><div class="v" id="week">0</div><div class="s" id="goal">Goal: one a week</div></div>
+  <div class="tile"><div class="k">Weeks with a paint night</div><div class="v" id="weeks">0</div><div class="s" id="streak">&nbsp;</div></div>
+  <div class="tile"><div class="k">Last painted</div><div class="v date" id="last">–</div><div class="s" id="lastcard">&nbsp;</div></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <p class="empty" id="empty" hidden>No paint nights logged yet. Pick or roll a card and tap <b>Done painting</b>. <a href="./">Go to the card</a></p>
+  <div class="charts" id="charts">
+   <div class="panel">
+    <h2>By card</h2>
+    <div class="hbars" id="bycard"></div>
+   </div>
+   <div class="panel">
+    <h2>By weekday</h2>
+    <div class="vbars" id="byday"></div>
+    <div class="vlabels" id="daylabels"></div>
+   </div>
+   <div class="panel wide">
+    <h2>By hour</h2>
+    <div class="vbars" id="byhour"></div>
+    <div class="vlabels" id="hourlabels"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band deck">
+ <div class="wrap two">
+  <div class="panel">
+   <h2>Recent</h2>
+   <table class="recent">
+    <thead><tr><th scope="col">Day</th><th scope="col">Time</th><th scope="col">Card</th><th scope="col"><span class="sr">Remove</span></th></tr></thead>
+    <tbody id="recent"></tbody>
+   </table>
+   <p class="note" id="more" hidden></p>
+  </div>
+  <div class="panel">
+   <h2>Backup</h2>
+   <p>The history lives in this browser. Add the page to your Home Screen so Safari keeps it, and export a backup now and then.</p>
+   <div class="row">
+    <button class="btn" type="button" id="export">Export backup</button>
+    <label class="btn" for="import" style="display:inline-flex;align-items:center">Import backup</label>
+    <input type="file" id="import" accept="application/json,.json" hidden>
+   </div>
+   <p class="note" id="msg" role="status"></p>
+  </div>
+ </div>
+</section>
+</main>
+
+<script src="store.js"></script>
+<script src="stats.js"></script>
+</body>
+</html>
