@@ -1,7 +1,8 @@
 # Paint Night Card
 
 A static page (GitHub Pages, `Katrca/painting-page`, served at https://painting.kopina.si through Cloudflare).
-No build step: `index.html`, `stats.html`, `style.css`, `store.js`, `app.js`, `stats.js`.
+No build step: `index.html`, `studio.html`, `stats.html`, `style.css`, `content.js` (wildcards, avoid card),
+`store.js`, `app.js`, `studio.js`, `stats.js`.
 History is kept in the browser's localStorage only; see `TODO.md` for syncing.
 
 ## Who uses it, and on what
@@ -23,8 +24,10 @@ A busy screen is overwhelming exactly on the nights the page is needed most.
 ## How the page must always behave
 
 - **Picking a card means focus mode.** Selecting a card (by tapping it or rolling) never just highlights it in the grid.
-  It goes through a short setup step (timer, avoid card, wildcard) and then the card expands to nearly the whole
-  screen over a dimmed page.
+  It opens the start wizard, then the card expands to nearly the whole screen over a dimmed page.
+- **Start wizard.** Step 1 is all a low-energy night sees: Start painting (with the last choices) or Customize.
+  Customize asks one thing per step: timer, avoid card, wildcard. Skip means "without it". In the wildcard step
+  Surprise me comes first and is preselected.
 - **Focus mode is locked.** Once started, it closes only through **Done painting** (logs the night)
   or **Stop without logging** (asks first). No ×, no Escape, no tapping the backdrop.
   A reload reopens it where it was.
@@ -34,13 +37,16 @@ A busy screen is overwhelming exactly on the nights the page is needed most.
   a short line, and can still be ticked. The card's own questions are the checklist with checkboxes.
 - **Value plan is hidden by default.** A toggle widens the card and shows it as a second column beside the questions;
   turning it off returns the card to one narrower column.
-- **Timer and avoid card are optional,** chosen in the setup step. Timer choices: off, 5, 10, 15, 20, 30 minutes.
+- **Timer and avoid card are optional,** chosen in the start wizard. Timer choices: off, 5, 10, 15, 20, 30 minutes.
   When the timer ends it only shows it; it never blocks or closes anything.
 - **Wildcard:** pick one or "Surprise me"; it becomes an extra tickable line on the card and is saved with the night.
 - The screen stays awake while focus mode is open.
 - The grid cards stay calm: no die, no borders, a lighter background than the band behind them, generous gaps.
   Their questions read as a checklist (empty squares, dividers) but can't be ticked; ticking only happens in focus mode.
 - Info panels (not the cards) highlight on tap as a reading aid, one at a time. Panels in a grid are all the same size.
+- **Pages:** the card page holds only what's needed at the easel (quick cards, full card, value plan).
+  The Studio page is information only (rules and plans, grouped in sections). Challenges get their own page.
+  Stats has its own page.
 
 ## Look
 

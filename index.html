@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Paint night">
 <link rel="preload" href="fonts/NunitoSans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/YoungSerif-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=e1cdce40">
+<link rel="stylesheet" href="style.css?v=b5c7b99d">
 </head>
 <body>
 <header class="band top">
@@ -21,7 +21,7 @@
   </div>
   <button class="roll" id="roll" type="button">Roll a card</button>
  </div>
- <nav class="wrap jump" aria-label="Jump to"><a href="#full">Full card</a><a href="#wild">Wildcards</a><a href="#copy">Copy with one change</a><a href="#value">Value plan</a><a class="stats" href="stats.html">Stats</a></nav>
+ <nav class="wrap jump" aria-label="Pages"><a href="#full">Full card</a><a href="#value">Value plan</a><a class="stats" href="studio.html">Studio</a><a class="stats" href="stats.html">Stats</a></nav>
 </header>
 
 <section class="band deck">
@@ -58,8 +58,8 @@
 </section>
 
 <section class="band">
- <div class="wrap two">
-  <div class="panel" id="full" data-card="full">
+ <div class="wrap">
+  <div class="panel solo" id="full" data-card="full">
    <h2><button type="button" class="pick">Full card · energy nights</button></h2>
    <ul class="list">
     <li><b>Reference:</b> the next one from my folder. No scrolling for a better one.</li>
@@ -71,25 +71,6 @@
     <li><b>Done looks like:</b> one sentence, so I know when to stop.</li>
    </ul>
    <p class="note">The session counts if I made the decisions, however the painting turns out.</p>
-  </div>
-  <div>
-   <div class="panel glow" id="wild" data-wilds>
-    <h2>Wildcards</h2>
-    <ul class="list">
-     <li><b>One mark rule:</b> biggest brush only, or separate strokes with no blending.</li>
-     <li><b>One accent:</b> a single spot of strong color, everything else muted.</li>
-     <li><b>Notan (1 minute):</b> stamp-sized, black and white. Does it still read clearly?</li>
-    </ul>
-   </div>
-   <div class="panel" id="avoid">
-    <h2>Avoid card</h2>
-    <p class="note" style="margin-top:0">10 seconds, after the pencil sketch.</p>
-    <ul class="list">
-     <li><b>Nothing in the center:</b> not the house, not the horizon.</li>
-     <li><b>No equal spacing:</b> trees, windows, posts vary in size and gap.</li>
-     <li><b>No kissing shapes:</b> overlap clearly or leave a clear gap.</li>
-    </ul>
-   </div>
   </div>
  </div>
 </section>
@@ -108,73 +89,35 @@
  </div>
 </section>
 
-<section class="band">
- <div class="wrap grid3">
-  <div class="panel">
-   <h3 style="margin-bottom:10px">Paint nights</h3>
-   <ul class="list">
-    <li><b>Goal:</b> one a week, two is a bonus.</li>
-    <li><b>Card test:</b> lid off, try a quick card. Can answer it? Paint 10 minutes. Can't, or even tidying feels too much? Rest night.</li>
-    <li><b>Sunday check-in:</b> none yet this week? Tonight matters most.</li>
-    <li><b>Small:</b> postcard size, about 30 minutes.</li>
-    <li><b>Crochet</b> still counts as a win on other nights.</li>
-   </ul>
-  </div>
-  <div class="panel">
-   <h3 style="margin-bottom:10px">Palettes</h3>
-   <ul class="list">
-    <li><b>Follows the subject:</b> houses → primary, portraits → portrait, seascapes → seascape.</li>
-    <li><b>Frozen</b> as they are. No testing, no rearranging.</li>
-    <li><b>One swap per 10 paintings,</b> decided on a relaxed day.</li>
-    <li><b>Guest palette of the month:</b> any palette I own, picked with the weekly shortlist.</li>
-   </ul>
-  </div>
-  <div class="panel">
-   <h3 style="margin-bottom:10px">References</h3>
-   <ul class="list">
-    <li><b>Save for usefulness,</b> not love: one building, interesting sky, an obvious dark.</li>
-    <li><b>Two boards:</b> houses and skies. Combine one of each.</li>
-    <li><b>Weekly shortlist</b> of 3, picked when relaxed.</li>
-    <li><b>No-feeling night:</b> copy a painting I love, with one change.</li>
-   </ul>
-  </div>
-  <div class="panel" id="copy">
-   <h3 style="margin-bottom:10px">Copy with one change</h3>
-   <ul class="list">
-    <li>Different sky, time of day or season</li>
-    <li>Swap the house for one from my own reference</li>
-    <li>My own 3-color palette, or a new crop</li>
-    <li>Redo it in gouache, or as pen and wash</li>
-    <li>Leave half the details out, keep the mood</li>
-   </ul>
-  </div>
-  <div class="panel">
-   <h3 style="margin-bottom:10px">Toward my own</h3>
-   <ul class="list">
-    <li><b>1.</b> Copy with one change</li>
-    <li><b>2.</b> My reference, borrowed treatment</li>
-    <li><b>3.</b> Fully my own: reference, decisions, style</li>
-   </ul>
-  </div>
-  <div class="panel">
-   <h3 style="margin-bottom:10px">Learning</h3>
-   <ul class="list">
-    <li><a href="https://mitchalbala.com/video-exploring-composition-though-shape-notan/">Albala: composition through shape and notan</a> (video)</li>
-    <li><b>Albala's Workbook:</b> one lesson on a relaxed day, used as the next paint night's wildcard.</li>
-    <li><b>Ian Roberts, Mastering Composition:</b> maybe, after the workbook.</li>
-   </ul>
-  </div>
- </div>
-</section>
-<p class="band foot wrap">Printed? Cut the six quick cards out and keep them in the tin on the paint tray.</p>
+<p class="band foot wrap">Printed? Cut the six quick cards out and keep them in the tin on the paint tray. Rules and plans live in the <a href="studio.html">Studio</a>.</p>
 
 <dialog class="sheet" id="setup" aria-labelledby="setup-title">
- <p class="k">Paint with this card?</p>
- <h2 id="setup-title"></h2>
- <fieldset><legend>Timer</legend><div class="chips" id="timer-opts"></div></fieldset>
- <label class="switch-row" for="avoid-opt">Avoid card<input type="checkbox" id="avoid-opt" role="switch"></label>
- <fieldset><legend>Wildcard</legend><div class="chips" id="wild-opts"></div></fieldset>
- <div class="actions"><button class="btn" type="button" id="start">Start painting</button><button class="link" type="button" id="setup-cancel">Pick another card</button></div>
+ <div class="step" data-step="0">
+  <p class="k" id="setup-card"></p>
+  <h2 id="setup-title">Ready to paint?</h2>
+  <p class="note" id="setup-last"></p>
+  <div class="actions"><button class="btn" type="button" data-go="start">Start painting</button><button class="btn ghost" type="button" data-go="1">Customize</button></div>
+  <button class="link" type="button" data-go="cancel">Pick another card</button>
+ </div>
+ <div class="step" data-step="1" hidden>
+  <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  <p class="k card-name"></p><h2 class="q">Timer?</h2>
+  <div class="chips" id="timer-opts" role="radiogroup" aria-label="Timer"></div>
+  <div class="actions"><button class="btn" type="button" data-go="2">Next</button><button class="btn ghost" type="button" data-skip="1">Skip</button><button class="link" type="button" data-go="0">Back</button></div>
+ </div>
+ <div class="step" data-step="2" hidden>
+  <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  <p class="k card-name"></p><h2 class="q">Add the avoid card?</h2>
+  <p class="note" id="avoid-preview"></p>
+  <div class="chips" id="avoid-opts" role="radiogroup" aria-label="Avoid card"></div>
+  <div class="actions"><button class="btn" type="button" data-go="3">Next</button><button class="btn ghost" type="button" data-skip="2">Skip</button><button class="link" type="button" data-go="1">Back</button></div>
+ </div>
+ <div class="step" data-step="3" hidden>
+  <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  <p class="k card-name"></p><h2 class="q">A wildcard?</h2>
+  <div class="chips" id="wild-opts" role="radiogroup" aria-label="Wildcard"></div>
+  <div class="actions"><button class="btn" type="button" data-go="start">Start painting</button><button class="btn ghost" type="button" data-skip="3">Skip</button><button class="link" type="button" data-go="2">Back</button></div>
+ </div>
 </dialog>
 
 <dialog class="focus" id="focus" aria-labelledby="focus-title">
@@ -201,7 +144,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span></span><button type="button">Undo</button></div>
 
+<script src="content.js?v=2909843c"></script>
 <script src="store.js?v=6a2e491c"></script>
-<script src="app.js?v=87c25bcc"></script>
+<script src="app.js?v=602329fc"></script>
 </body>
 </html>

@@ -11,14 +11,13 @@ const REMINDERS = {
   done: ['Done looks like', 'One sentence, so I know when to stop.']
 };
 
-// The card texts, wildcards and avoid card are read from the page itself, so they are written once.
+// Card texts are read from the page itself; wildcards and the avoid card come from content.js.
 const cards = $$('[data-card]');
 const cardEl = id => cards.find(c => c.dataset.card === id);
 const cardTitle = id => cardEl(id).querySelector('.pick').textContent;
 const cardItems = id => $$('ul li', cardEl(id)).map(li => li.innerHTML);
 const WILD_IDS = Object.keys(PNC.WILDS);
-const wildHTML = Object.fromEntries($$('[data-wilds] li').map((li, i) => [WILD_IDS[i], li.innerHTML]));
-const avoidHTML = $$('#avoid li').map(li => li.innerHTML);
+const WILD = PNC_CONTENT.wilds;
 
 const setup = $('setup');
 const focus = $('focus');
@@ -29,39 +28,74 @@ let pending = null;
 let wildPicking = false;
 const save = () => PNC.setSession(session);
 
-/* ---------- setup step ---------- */
+/* ---------- start wizard ---------- */
 
+// Step 0 starts with the last choices; Customize walks through timer, avoid card and wildcard.
+// Skip on a step means "without it" (timer off, no avoid card, no wildcard).
 const chip = (name, value, label, checked) =>
   `<label><input type="radio" name="${name}" value="${value}"${checked ? ' checked' : ''}><span>${esc(label)}</span></label>`;
+const steps = $$('.step', setup);
+const picked = name => setup.querySelector(`input[name=${name}]:checked`)?.value;
+
+function showStep(n) {
+  steps.forEach(s => { s.hidden = +s.dataset.step !== n; });
+  $$('.dots', steps[n]).forEach(d => [...d.children].forEach((i, k) => i.classList.toggle('on', k < n)));
+  steps[n].querySelector('.btn')?.focus();
+}
+
+function describe(p) {
+  const parts = [];
+  if (p.timer) parts.push(`${p.timer} min timer`);
+  if (p.avoid) parts.push('avoid card');
+  if (p.wild === 'surprise') parts.push('surprise wildcard');
+  else if (p.wild in WILD) parts.push(`${PNC.WILDS[p.wild]} wildcard`);
+  return parts.length ? `Last time: ${parts.join(' · ')}` : 'Just the card, nothing extra.';
+}
 
 function openSetup(id, source) {
   const prefs = PNC.getPrefs();
   pending = { id, source };
-  $('setup-title').textContent = cardTitle(id);
+  $('setup-card').textContent = cardTitle(id);
+  $$('.card-name', setup).forEach(el => { el.textContent = cardTitle(id); });
+  $('setup-last').textContent = describe(prefs);
   $('timer-opts').innerHTML = TIMERS.map(m => chip('timer', m, m ? `${m} min` : 'Off', m === prefs.timer)).join('');
-  $('avoid-opt').checked = prefs.avoid;
-  $('wild-opts').innerHTML = [['none', 'None'], ...WILD_IDS.map(w => [w, PNC.WILDS[w]]), ['surprise', 'Surprise me']]
-    .map(([v, l]) => chip('wild', v, l, v === 'none')).join('');
+  $('avoid-opts').innerHTML = chip('avoid', 'yes', 'Yes', prefs.avoid) + chip('avoid', 'no', 'No', !prefs.avoid);
+  $('avoid-preview').textContent = PNC_CONTENT.avoid.map(a => a.name).join(' · ');
+  $('wild-opts').innerHTML = [['surprise', 'Surprise me'], ['none', 'None'], ...WILD_IDS.map(w => [w, PNC.WILDS[w]])]
+    .map(([v, l]) => chip('wild', v, l, v === 'surprise')).join('');
   hideToast();
   setup.showModal();
+  showStep(0);
 }
 
-$('setup-cancel').addEventListener('click', () => setup.close());
-
-$('start').addEventListener('click', () => {
-  const timer = +setup.querySelector('input[name=timer]:checked').value;
-  const avoid = $('avoid-opt').checked;
-  let wild = setup.querySelector('input[name=wild]:checked').value;
+function start(choice) {
+  PNC.setPrefs(choice);
+  let wild = choice.wild;
   if (wild === 'surprise') wild = WILD_IDS[Math.floor(Math.random() * WILD_IDS.length)];
-  if (wild === 'none') wild = null;
-  PNC.setPrefs({ timer, avoid });
+  if (!(wild in WILD)) wild = null;
   session = {
-    card: pending.id, started: Date.now(), ticks: [], rem: [], wild, wildTick: false, avoid, plan: false,
-    timer: timer ? { min: timer, endsAt: Date.now() + timer * 60000, left: null } : null
+    card: pending.id, started: Date.now(), ticks: [], rem: [], wild, wildTick: false, avoid: choice.avoid, plan: false,
+    timer: choice.timer ? { min: choice.timer, endsAt: Date.now() + choice.timer * 60000, left: null } : null
   };
   save();
   setup.close();
   openFocus(pending.source);
+}
+
+const SKIP = { 1: ['timer', '0'], 2: ['avoid', 'no'], 3: ['wild', 'none'] };
+
+setup.addEventListener('click', e => {
+  const skip = e.target.closest('[data-skip]');
+  if (skip) {
+    const [name, value] = SKIP[skip.dataset.skip];
+    setup.querySelector(`input[name=${name}][value="${value}"]`).checked = true;
+  }
+  const go = e.target.closest('[data-go]')?.dataset.go ?? (skip ? String(+skip.dataset.skip + 1) : null);
+  if (go === null) return;
+  if (go === 'cancel') setup.close();
+  else if (go === 'start' && !steps[0].hidden) start(PNC.getPrefs());
+  else if (go === 'start' || go === '4') start({ timer: +picked('timer'), avoid: picked('avoid') === 'yes', wild: picked('wild') });
+  else showStep(+go);
 });
 
 for (const c of cards) {
@@ -103,13 +137,13 @@ function renderFocus() {
     + `<button type="button" data-act="wild" data-wild="surprise">Surprise me</button>`
     + (w ? `<button type="button" data-act="wild" data-wild="none">No wildcard</button>` : '') + '</div>';
   $('f-wild').innerHTML = (w
-    ? `<div class="wildrow ticks">${tickRow(session.wildTick, `<b>Wildcard · ${PNC.WILDS[w]}:</b> ${wildHTML[w].replace(/^<b>.*?<\/b>\s*/, '')}`, 'data-wildtick')}`
+    ? `<div class="wildrow ticks">${tickRow(session.wildTick, `<b>Wildcard · ${esc(WILD[w].name)}:</b> ${esc(WILD[w].text)}`, 'data-wildtick')}`
       + `<button class="link" type="button" data-act="pickwild">${wildPicking ? 'Close' : 'Change'}</button></div>`
     : `<button class="link add-wild" type="button" data-act="pickwild">+ Add a wildcard</button>`)
     + (wildPicking ? picker : '');
 
   $('f-avoid').hidden = !session.avoid;
-  $('f-avoid').innerHTML = `<b>Avoid:</b> ${avoidHTML.map(h => h.replace(/<b>(.*?):?<\/b>.*/, '$1')).join(' · ')}`;
+  $('f-avoid').innerHTML = `<b>Avoid:</b> ${PNC_CONTENT.avoid.map(x => esc(x.name)).join(' · ')}`;
   paintTimer();
 }
 
@@ -324,18 +358,6 @@ function confetti(x, y) {
     }
     if (life < 1) requestAnimationFrame(frame); else cv.remove();
   })(start);
-}
-
-// Info panels: a tap highlights one as a reading aid.
-const infoPanels = $$('.panel:not([data-card])');
-for (const p of infoPanels) {
-  p.dataset.lit = '';
-  p.addEventListener('click', e => {
-    if (e.target.closest('a')) return;
-    const on = !p.classList.contains('lit');
-    infoPanels.forEach(x => x.classList.remove('lit'));
-    p.classList.toggle('lit', on);
-  });
 }
 
 if (session) openFocus(null);

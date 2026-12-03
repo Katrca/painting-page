@@ -19,18 +19,23 @@ Effort is roughly a day (server, auth, backups). Worth it only once more than on
 
 Keep every item opt-in and out of the low-energy path (see CLAUDE.md, "simple and clean first").
 
-- **One-tap start (revisit).** The setup step starts with the last choices in one tap; options fold away.
-  Check after some real nights whether the options are ever changed. If never, drop them from the setup step.
+- **Start wizard (revisit).** Built: Start painting with the last choices, or Customize (timer, avoid card, wildcard).
+  After some real nights, check whether Customize is ever used. If never, drop it.
+- **Copy with one change as a card.** A button next to Roll a card for nights spent copying someone else's painting;
+  opens the wizard and focus mode like a card. Mockup pending.
+- **Toward my own.** Mockup pending, to decide how it should look.
 - **Optional look back after Done.** One tap: did the plan hold (yes / partly / no), plus an optional
   "next time try…" line that shows when the next paint night starts.
 - **Focus decks.** Composition is the first focus. Others: value, colour temperature, edges, mark-making,
   drawing and proportion, perspective, portrait light. A focus = its own 6 quick cards, full card and wildcards.
   Picked for a few weeks on a relaxed day, like the guest palette. Stats per focus.
 - **Minimum night.** A 5-minute notan or value thumbnail counts, between a quick card and a rest night.
-- **References from a board.** Show the next reference from a saved board instead of searching for one.
-  Options: Are.na (open API, works from the browser), or a Pinterest board through a small Cloudflare Worker.
+- **References from a board (decide later).** Show the next reference from a saved board instead of searching.
+  Pinterest: a board's `.rss` feed works (newest 25 pins, images included) but can't be read from the browser,
+  so it needs a server: the point to turn this into a real self-hosted app. Are.na: open API readable from the
+  browser, so the page can stay static. Raindrop.io: needs a personal token.
 - **Challenges for energy nights.** Bigger constraints than wildcards (e.g. paint loosely: no pencil, two brushes).
-  Never on the default path.
+  Their own page, linked from the header. Never on the default path.
 - **Toward my own tag.** Optionally mark a night as copy with one change / borrowed treatment / fully my own,
   so the stats show movement up that ladder. Could be part of the look back.
 - **Wording beyond houses and watercolor.** "Sky mood" → mood of the light; "house" → main subject;
