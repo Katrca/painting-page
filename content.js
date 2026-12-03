@@ -100,6 +100,15 @@ const PNC_CONTENT = (() => {
     checks, skills, cards, quickIds, cardItems, used, usedOn,
     wilds: Object.fromEntries(wildIds.map(id => [id, { name: item(id).label, text: item(id).line }])),
     avoid: avoidIds.map(id => ({ name: item(id).label, text: item(id).line })),
+    // Thumbnail first: the default habit, and other kinds for nights with more energy.
+    thumbnails: {
+      main: { name: 'Value thumbnail', text: 'stamp-sized, 3 value groups (light, mid, dark), about 2 minutes.' },
+      more: [
+        { name: 'Three crops, pick one', text: 'three tiny thumbnails with different crops; paint the best one.' },
+        { name: 'Color note', text: 'a small patch study of the main colors, handy with a new palette.' },
+        { name: 'Line only', text: 'just the big shapes and where things sit. Fastest, teaches the least.' }
+      ]
+    },
     // Copy mode: copying someone else's painting with one change (step 1 toward my own).
     copy: {
       title: 'Copy with one change',

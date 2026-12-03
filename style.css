@@ -220,3 +220,4 @@ legend{font-weight:700;font-size:15px;padding:0;margin-bottom:8px}
 .lib-head small{font-size:13px;color:var(--soft);white-space:nowrap}
 .library li.unused,.library li.unused b{color:var(--soft)}
 .library li.unused small{font-style:italic}
+.tag-line{display:block;font-size:13px;color:var(--soft);margin-bottom:4px}

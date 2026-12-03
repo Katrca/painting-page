@@ -2,6 +2,9 @@
 const item = ({ name, text }) => `<li><b>${name}:</b> ${text}</li>`;
 document.getElementById('wild-list').innerHTML = Object.values(PNC_CONTENT.wilds).map(item).join('');
 document.getElementById('avoid-list').innerHTML = PNC_CONTENT.avoid.map(item).join('');
+const T = PNC_CONTENT.thumbnails;
+document.getElementById('thumb-list').innerHTML = item(T.main)
+  + T.more.map((t, i) => `<li>${i ? '' : '<span class="tag-line">More energy:</span>'}<b>${t.name}:</b> ${t.text}</li>`).join('');
 document.getElementById('copy-list').innerHTML = PNC_CONTENT.copy.changes.map(c => `<li>${c}</li>`).join('');
 
 // All checks, one panel per skill; setup, finishing and avoid share the last panel.
