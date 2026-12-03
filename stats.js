@@ -82,6 +82,10 @@ function render() {
     hbars($('bycard'), Object.entries(PNC.CARDS).map(([id, label]) =>
       ({ label, n: log.filter(e => e.card === id).length })));
 
+    hbars($('bywild'), [...Object.entries(PNC.WILDS).map(([id, label]) =>
+      ({ label, n: log.filter(e => e.wild === id).length })),
+      { label: 'No wildcard', n: log.filter(e => !e.wild).length }]);
+
     const day = Array(7).fill(0);
     const hour = Array(24).fill(0);
     for (const e of log) {
@@ -98,7 +102,7 @@ function render() {
 
   const shown = log.slice(-30).reverse();
   $('recent').innerHTML = shown.length ? shown.map(e =>
-    `<tr><td>${esc(fmtDay.format(e.t))}</td><td>${esc(fmtTime.format(e.t))}</td><td>${esc(PNC.CARDS[e.card])}</td>`
+    `<tr><td>${esc(fmtDay.format(e.t))}</td><td>${esc(fmtTime.format(e.t))}</td><td>${esc(PNC.CARDS[e.card] + (e.wild ? ` + ${PNC.WILDS[e.wild]}` : '') + (e.timer ? `, ${e.timer} min` : ''))}</td>`
     + `<td><button class="del" type="button" data-t="${e.t}" aria-label="Remove ${esc(fmtDay.format(e.t))} ${esc(PNC.CARDS[e.card])}">Remove</button></td></tr>`).join('')
     : '<tr><td colspan="4">Nothing yet.</td></tr>';
   $('more').hidden = log.length <= 30;
@@ -130,7 +134,8 @@ $('import').addEventListener('change', async e => {
     const data = JSON.parse(await file.text());
     const incoming = (Array.isArray(data) ? data : data.log || [])
       .filter(x => x && typeof x.t === 'number' && x.card in PNC.CARDS)
-      .map(x => ({ t: x.t, card: String(x.card) }));
+      .map(x => ({ t: x.t, card: String(x.card),
+        ...(x.wild in PNC.WILDS ? { wild: x.wild } : {}), ...(x.timer > 0 ? { timer: +x.timer } : {}) }));
     const current = PNC.getLog();
     const seen = new Set(current.map(x => x.t));
     const added = incoming.filter(x => !seen.has(x.t));

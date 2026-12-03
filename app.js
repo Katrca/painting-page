@@ -1,77 +1,285 @@
 {
-const PIPS = {1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
+const $ = id => document.getElementById(id);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+const TIMERS = [0, 5, 10, 15, 20, 30];
+const REMINDERS = {
+  reference: ['Reference', "Next one from this week's shortlist. One swap."],
+  palette: ['Palette', "3 colors from today's palette + 1 optional accent."],
+  done: ['Done looks like', 'One sentence, so I know when to stop.']
+};
+
+// The card texts, wildcards and avoid card are read from the page itself, so they are written once.
 const cards = $$('[data-card]');
-const rules = $$('.rule');
-const roll = document.getElementById('roll');
-const toast = document.getElementById('toast');
-let state = PNC.getState();
-const save = () => PNC.setState(state);
+const cardEl = id => cards.find(c => c.dataset.card === id);
+const cardTitle = id => cardEl(id).querySelector('.pick').textContent;
+const cardItems = id => $$('ul li', cardEl(id)).map(li => li.innerHTML);
+const WILD_IDS = Object.keys(PNC.WILDS);
+const wildHTML = Object.fromEntries($$('[data-wilds] li').map((li, i) => [WILD_IDS[i], li.innerHTML]));
+const avoidHTML = $$('#avoid li').map(li => li.innerHTML);
 
-for (const c of $$('.card')) {
-  c.querySelector('.die').innerHTML = PIPS[c.dataset.card]
-    .map(k => `<i style="grid-area:${Math.ceil(k / 3)}/${(k - 1) % 3 + 1}"></i>`).join('');
+const setup = $('setup');
+const focus = $('focus');
+const roll = $('roll');
+const toast = $('toast');
+let session = PNC.getSession();
+let pending = null;
+let wildPicking = false;
+const save = () => PNC.setSession(session);
+
+/* ---------- setup step ---------- */
+
+const chip = (name, value, label, checked) =>
+  `<label><input type="radio" name="${name}" value="${value}"${checked ? ' checked' : ''}><span>${esc(label)}</span></label>`;
+
+function openSetup(id, source) {
+  const prefs = PNC.getPrefs();
+  pending = { id, source };
+  $('setup-title').textContent = cardTitle(id);
+  $('timer-opts').innerHTML = TIMERS.map(m => chip('timer', m, m ? `${m} min` : 'Off', m === prefs.timer)).join('');
+  $('avoid-opt').checked = prefs.avoid;
+  $('wild-opts').innerHTML = [['none', 'None'], ...WILD_IDS.map(w => [w, PNC.WILDS[w]]), ['surprise', 'Surprise me']]
+    .map(([v, l]) => chip('wild', v, l, v === 'none')).join('');
+  hideToast();
+  setup.showModal();
 }
 
-const boxesOf = c => $$('input[type=checkbox]', c);
+$('setup-cancel').addEventListener('click', () => setup.close());
 
-function paintSelection() {
-  for (const c of cards) {
-    const on = c.dataset.card === state.sel;
-    c.classList.toggle('on', on);
-    c.querySelector('.pick').setAttribute('aria-pressed', on);
-  }
-}
-
-function select(id) {
-  state.sel = id;
+$('start').addEventListener('click', () => {
+  const timer = +setup.querySelector('input[name=timer]:checked').value;
+  const avoid = $('avoid-opt').checked;
+  let wild = setup.querySelector('input[name=wild]:checked').value;
+  if (wild === 'surprise') wild = WILD_IDS[Math.floor(Math.random() * WILD_IDS.length)];
+  if (wild === 'none') wild = null;
+  PNC.setPrefs({ timer, avoid });
+  session = {
+    card: pending.id, started: Date.now(), ticks: [], rem: [], wild, wildTick: false, avoid, plan: false,
+    timer: timer ? { min: timer, endsAt: Date.now() + timer * 60000, left: null } : null
+  };
   save();
-  paintSelection();
-}
-
-function paintTicks() {
-  for (const c of cards) {
-    const ticked = state.ticks[c.dataset.card] || [];
-    boxesOf(c).forEach((b, i) => { b.checked = ticked.includes(i); });
-  }
-  for (const r of rules) r.setAttribute('aria-pressed', state.rules.includes(r.dataset.rule));
-}
+  setup.close();
+  openFocus(pending.source);
+});
 
 for (const c of cards) {
-  const id = c.dataset.card;
-  const boxes = boxesOf(c);
-  boxes.forEach(b => b.addEventListener('change', () => {
-    state.ticks[id] = boxes.flatMap((x, j) => x.checked ? [j] : []);
-    save();
-  }));
-  const toggle = () => select(state.sel === id ? null : id);
-  c.querySelector('.pick').addEventListener('click', toggle);
-  c.querySelector('.die')?.addEventListener('click', toggle);
-
-  const done = document.createElement('button');
-  done.type = 'button';
-  done.className = 'done';
-  done.textContent = 'Done painting';
-  done.addEventListener('click', () => finish(c, done));
-  c.append(done);
+  c.addEventListener('click', e => {
+    if (e.target.closest('a')) return;
+    openSetup(c.dataset.card, c);
+  });
 }
 
-for (const r of rules) r.addEventListener('click', () => {
-  const on = r.getAttribute('aria-pressed') !== 'true';
-  r.setAttribute('aria-pressed', on);
-  state.rules = rules.filter(x => x.getAttribute('aria-pressed') === 'true').map(x => x.dataset.rule);
+roll.addEventListener('click', () => {
+  const id = String(1 + Math.floor(Math.random() * 6));
+  openSetup(id, cardEl(id));
+});
+
+/* ---------- focus mode ---------- */
+
+const remButton = key =>
+  `<button class="rem" type="button" data-rem="${key}" aria-pressed="${session.rem.includes(key)}"><b>${REMINDERS[key][0]}</b><span>${esc(REMINDERS[key][1])}</span></button>`;
+const tickRow = (checked, html, attr) =>
+  `<label><input type="checkbox" ${attr}${checked ? ' checked' : ''}><span>${html}</span></label>`;
+
+function renderFocus() {
+  const id = session.card;
+  const full = id === 'full';
+  $('focus-title').textContent = full ? 'Full card' : cardTitle(id);
+  focus.classList.toggle('wide', session.plan);
+  $('plan-toggle').setAttribute('aria-pressed', session.plan);
+  $('f-plan').hidden = !session.plan;
+
+  // The full card already lists reference, palette and done-looks-like as its own questions.
+  $('rem-top').innerHTML = full ? '' : remButton('reference') + remButton('palette');
+  $('rem-bottom').innerHTML = full ? '' : remButton('done');
+
+  $('f-list').innerHTML = cardItems(id)
+    .map((html, i) => `<li>${tickRow(session.ticks.includes(i), html, `data-tick="${i}"`)}</li>`).join('');
+
+  const w = session.wild;
+  const picker = `<div class="wild-pick">${WILD_IDS.map(k => `<button type="button" data-act="wild" data-wild="${k}">${PNC.WILDS[k]}</button>`).join('')}`
+    + `<button type="button" data-act="wild" data-wild="surprise">Surprise me</button>`
+    + (w ? `<button type="button" data-act="wild" data-wild="none">No wildcard</button>` : '') + '</div>';
+  $('f-wild').innerHTML = (w
+    ? `<div class="wildrow ticks">${tickRow(session.wildTick, `<b>Wildcard · ${PNC.WILDS[w]}:</b> ${wildHTML[w].replace(/^<b>.*?<\/b>\s*/, '')}`, 'data-wildtick')}`
+      + `<button class="link" type="button" data-act="pickwild">${wildPicking ? 'Close' : 'Change'}</button></div>`
+    : `<button class="link add-wild" type="button" data-act="pickwild">+ Add a wildcard</button>`)
+    + (wildPicking ? picker : '');
+
+  $('f-avoid').hidden = !session.avoid;
+  $('f-avoid').innerHTML = `<b>Avoid:</b> ${avoidHTML.map(h => h.replace(/<b>(.*?):?<\/b>.*/, '$1')).join(' · ')}`;
+  paintTimer();
+}
+
+function planPanel() {
+  const src = $('value').parentElement;
+  $('f-plan').innerHTML = '<h3>Value plan</h3>'
+    + src.querySelector('.thumbs').outerHTML
+    + `<p>${src.querySelector('p').innerHTML}</p>`;
+}
+
+// Focus mode only ends through Done or Stop; browsers may still force-close a dialog (e.g. repeated Escape).
+let closingOnPurpose = false;
+focus.addEventListener('cancel', e => e.preventDefault());
+focus.addEventListener('keydown', e => { if (e.key === 'Escape') e.preventDefault(); });
+focus.addEventListener('close', () => {
+  if (!closingOnPurpose && session) openFocus(null);
+});
+
+focus.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.tick !== undefined) {
+    session.ticks = $$('[data-tick]', focus).flatMap(x => x.checked ? [+x.dataset.tick] : []);
+  } else if (t.hasAttribute('data-wildtick')) {
+    session.wildTick = t.checked;
+  }
   save();
 });
 
-roll.addEventListener('click', () => {
-  const n = String(1 + Math.floor(Math.random() * 6));
-  select(n);
-  cards.find(c => c.dataset.card === n)
-    .scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' });
-  roll.textContent = `Rolled ${n} · roll again`;
+focus.addEventListener('click', e => {
+  const rem = e.target.closest('.rem');
+  if (rem) {
+    const on = rem.getAttribute('aria-pressed') !== 'true';
+    rem.setAttribute('aria-pressed', on);
+    session.rem = $$('.rem', focus).filter(r => r.getAttribute('aria-pressed') === 'true').map(r => r.dataset.rem);
+    save();
+    return;
+  }
+  const act = e.target.closest('[data-act]');
+  if (!act) return;
+  if (act.dataset.act === 'pickwild') {
+    wildPicking = !wildPicking;
+  } else if (act.dataset.act === 'wild') {
+    let w = act.dataset.wild;
+    if (w === 'surprise') w = WILD_IDS.filter(k => k !== session.wild)[Math.floor(Math.random() * (WILD_IDS.length - (session.wild ? 1 : 0)))];
+    session.wild = w === 'none' ? null : w;
+    session.wildTick = false;
+    wildPicking = false;
+    save();
+  }
+  renderFocus();
 });
+
+$('plan-toggle').addEventListener('click', () => {
+  session.plan = !session.plan;
+  save();
+  renderFocus();
+});
+
+/* ---------- timer ---------- */
+
+let tickTimer;
+const timerLeft = () => {
+  const t = session?.timer;
+  if (!t) return null;
+  return Math.max(0, t.endsAt ? t.endsAt - Date.now() : t.left);
+};
+
+function paintTimer() {
+  const btn = $('timer');
+  const t = session?.timer;
+  btn.hidden = !t;
+  if (!t) return;
+  const left = timerLeft();
+  const total = t.min * 60000;
+  const up = left === 0;
+  const secs = Math.ceil(left / 1000);
+  btn.classList.toggle('up', up);
+  btn.classList.toggle('paused', !up && !t.endsAt);
+  btn.querySelector('.arc').style.strokeDashoffset = up ? 0 : 100 * left / total;
+  btn.querySelector('span').textContent = up ? "Time's up" : `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+  btn.setAttribute('aria-label', up ? "Time's up"
+    : `${Math.floor(secs / 60)} minutes ${secs % 60} seconds left. ${t.endsAt ? 'Tap to pause' : 'Paused, tap to resume'}`);
+}
+
+$('timer').addEventListener('click', () => {
+  const t = session.timer;
+  const left = timerLeft();
+  if (!left) return;
+  if (t.endsAt) { t.left = left; t.endsAt = null; }
+  else { t.endsAt = Date.now() + left; t.left = null; }
+  save();
+  paintTimer();
+});
+
+/* ---------- open, close, finish ---------- */
+
+let wakeLock = null;
+async function keepAwake() {
+  try { wakeLock = await navigator.wakeLock?.request('screen'); } catch { wakeLock = null; }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && focus.open) keepAwake();
+});
+
+function openFocus(source) {
+  wildPicking = false;
+  planPanel();
+  renderFocus();
+  hideToast();
+  focus.showModal();
+  focus.scrollTop = 0;
+  keepAwake();
+  clearInterval(tickTimer);
+  tickTimer = setInterval(paintTimer, 500);
+  if (!source || reduceMotion()) return;
+  const r = source.getBoundingClientRect();
+  const f = focus.getBoundingClientRect();
+  const dx = r.left + r.width / 2 - (f.left + f.width / 2);
+  const dy = r.top + r.height / 2 - (f.top + f.height / 2);
+  focus.animate(
+    [{ transform: `translate(${dx}px,${dy}px) scale(${r.width / f.width},${r.height / f.height})` }, { transform: 'none' }],
+    { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  for (const part of focus.children) {
+    part.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 200, fill: 'backwards' });
+  }
+}
+
+async function closeFocus() {
+  clearInterval(tickTimer);
+  wakeLock?.release().catch(() => {});
+  wakeLock = null;
+  if (!reduceMotion()) {
+    await focus.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.96)' }],
+      { duration: 220, easing: 'ease-in' }).finished.catch(() => {});
+  }
+  closingOnPurpose = true;
+  focus.close();
+  closingOnPurpose = false;
+}
+
+$('stop').addEventListener('click', async () => {
+  if (!confirm('Stop this paint night without logging it?')) return;
+  session = null;
+  save();
+  await closeFocus();
+});
+
+$('done').addEventListener('click', async () => {
+  const entry = { t: Date.now(), card: session.card };
+  if (session.wild) entry.wild = session.wild;
+  if (session.timer) entry.timer = session.timer.min;
+  const log = PNC.getLog();
+  log.push(entry);
+  if (!PNC.setLog(log)) { alert('Could not save on this device.'); return; }
+  const before = session;
+  const r = $('done').getBoundingClientRect();
+  session = null;
+  save();
+  await closeFocus();
+  confetti(r.left + r.width / 2, r.top + r.height / 2);
+  const week = PNC.thisWeek(log);
+  showToast(`Logged ${PNC.CARDS[entry.card]}. ${week} this week.`, () => {
+    PNC.setLog(PNC.getLog().filter(e => e.t !== entry.t));
+    session = before;
+    save();
+    openFocus(null);
+  });
+});
+
+/* ---------- toast and confetti ---------- */
 
 let toastTimer;
 function showToast(text, onUndo) {
@@ -82,33 +290,6 @@ function showToast(text, onUndo) {
   toastTimer = setTimeout(hideToast, 7000);
 }
 function hideToast() { toast.classList.remove('show'); }
-
-function finish(card, button) {
-  const id = card.dataset.card;
-  const before = structuredClone(state);
-  const entry = { t: Date.now(), card: id };
-  const log = PNC.getLog();
-  log.push(entry);
-  if (!PNC.setLog(log)) { showToast('Could not save on this device', () => {}); return; }
-
-  const r = button.getBoundingClientRect();
-  confetti(r.left + r.width / 2, r.top + r.height / 2);
-
-  state = { sel: null, ticks: { ...state.ticks, [id]: [] }, rules: [] };
-  save();
-  paintSelection();
-  paintTicks();
-  roll.textContent = 'Roll a card';
-
-  const week = PNC.thisWeek(log);
-  showToast(`Logged ${PNC.CARDS[id]}. ${week} this week.`, () => {
-    PNC.setLog(PNC.getLog().filter(e => e.t !== entry.t));
-    state = before;
-    save();
-    paintSelection();
-    paintTicks();
-  });
-}
 
 function confetti(x, y) {
   if (reduceMotion()) return;
@@ -121,15 +302,15 @@ function confetti(x, y) {
   const ctx = cv.getContext('2d');
   ctx.scale(dpr, dpr);
   const colors = ['#5c7489', '#b4c2aa', '#c9958f', '#dfe6da', '#9fb4c6', '#eef1f2'];
-  const bits = Array.from({ length: 140 }, () => {
+  const bits = Array.from({ length: 160 }, () => {
     const a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.1;
-    const v = 6 + Math.random() * 9;
-    return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: 6 + Math.random() * 6, h: 4 + Math.random() * 4,
+    const v = 7 + Math.random() * 10;
+    return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: 6 + Math.random() * 7, h: 4 + Math.random() * 4,
       r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: colors[Math.floor(Math.random() * colors.length)] };
   });
   const start = performance.now();
   (function frame(now) {
-    const life = (now - start) / 1800;
+    const life = (now - start) / 1900;
     ctx.clearRect(0, 0, innerWidth, innerHeight);
     for (const b of bits) {
       b.vy += .32; b.vx *= .985; b.vy *= .985;
@@ -145,6 +326,5 @@ function confetti(x, y) {
   })(start);
 }
 
-paintSelection();
-paintTicks();
+if (session) openFocus(null);
 }
