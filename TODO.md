@@ -38,3 +38,6 @@ Keep every item opt-in and out of the low-energy path (see CLAUDE.md, "simple an
   Their own page, linked from the header. Never on the default path.
 - **Wording beyond houses and watercolor.** "Sky mood" → mood of the light; "house" → main subject;
   check which questions only make sense in watercolor.
+- **Reference photo beside the checks.** In focus mode, a Reference toggle (like the value plan toggle) widens the
+  card and shows the night's reference photo next to the checklist. Pick it from Photos at start (kept only for that
+  night), or later the next pin from a reference board. Until then: iPad Split View / Slide Over with Photos.
