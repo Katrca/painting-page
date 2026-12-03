@@ -15,10 +15,10 @@
 /* VOICE everyday, calm and warm: a painter's own studio cards
    IDEA a deck of hand-cut cards from watercolor offcuts, numbered like die faces
    PICTURE the six quick cards themselves, laid out as real cards with die pips
-   COLOUR white paper, purple shadow (Burnham-style) leads, pale sky support, warm window glow accent
+   COLOUR see COLORS.md: dusty blue leads, sage neighbour, dusty rose only in small marks (never on the button)
    TYPE Young Serif titles + Nunito Sans text
    LAYOUT header with standing rules, then card grid 3/2/1 columns, then reference panels */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16141f);--ink:light-dark(#22202b,#ecebf3);--soft:light-dark(#5d5a6b,#b6b3c6);--sh:light-dark(#4f3f86,#b3a5ee);--shd:light-dark(#3a2e66,#d6cdfb);--sky:light-dark(#edf1f8,#221f31);--card:light-dark(#ffffff,#1d1a2a);--line:light-dark(#dcd8e8,#353049);--glow:light-dark(#f2b04a,#f2b04a);--glowbg:light-dark(#fff4e0,#3a2e18)}
+:root{color-scheme:light dark;--bg:light-dark(#f7f8f7,#15191c);--ink:light-dark(#23292e,#e8ecef);--soft:light-dark(#5a636b,#aab4bc);--hdr:light-dark(#5c7489,#3d4f5e);--sh:light-dark(#5c7489,#9fb4c6);--shd:light-dark(#3e5263,#c9d7e3);--sky:light-dark(#eef1f2,#1c2226);--card:light-dark(#ffffff,#20272c);--line:light-dark(#d5dde1,#33404a);--sage:#b4c2aa;--sageink:#26331f;--sagebg:light-dark(#dfe6da,#27302a);--sageline:light-dark(#b4c2aa,#6f8467);--acc:light-dark(#c9958f,#d9a9a3)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -26,20 +26,21 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-u
 h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.08;letter-spacing:-.01em;margin:0}
 h1{font-size:clamp(34px,5vw,50px);text-wrap:balance}
 h2{font-size:clamp(24px,3vw,30px);margin-bottom:14px}
+h2::after{content:"";display:block;width:44px;height:3px;border-radius:2px;background:var(--acc);margin-top:8px}
 h3{font-size:20px}
 p{margin:0 0 10px}
 a{color:var(--sh)}
 .band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
 .wrap{max-width:1180px;margin:0 auto}
-.top{background:var(--sh);color:#fff}
+.top{background:var(--hdr);color:#fff}
 .top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
-.top p{color:#e9e4fb;font-size:17px;margin-top:10px}
-.roll{font:700 16px "Nunito Sans",sans-serif;background:var(--glow);color:#2b1d05;border:0;border-radius:999px;padding:13px 22px;min-height:44px;cursor:pointer}
+.top p{color:#e3eaf0;font-size:17px;margin-top:10px}
+.roll{font:700 16px "Nunito Sans",sans-serif;background:var(--sage);color:var(--sageink);border:0;border-radius:999px;padding:13px 22px;min-height:44px;cursor:pointer}
 .roll:hover{filter:brightness(1.05)}.roll:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
 .every{margin:24px 0 0;font-size:15px;font-weight:700;color:#fff}
-.rule{background:rgba(242,176,74,.2);border:1.5px solid var(--glow);border-radius:12px;padding:12px 14px;color:#fff}
-.rule b{display:block;font-size:15px;color:#ffd998}.rule span{font-size:14px;color:#f3efff}
+.rule{background:rgba(180,194,170,.18);border:1.5px solid var(--sage);border-radius:12px;padding:12px 14px;color:#fff}
+.rule b{display:block;font-size:15px;color:#dce6d5}.rule span{font-size:14px;color:#f0f4f6}
 .deck{background:var(--sky)}
 .jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .jump a{color:#fff;text-decoration:none;font-size:14px;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:8px 14px;min-height:36px;display:inline-flex;align-items:center}
@@ -47,10 +48,10 @@ a{color:var(--sh)}
 html{scroll-padding-top:16px;scroll-behavior:smooth}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px;transition:transform .25s,box-shadow .25s}
-.card.on{box-shadow:0 0 0 3px var(--glow);transform:translateY(-3px)}
+.card.on{box-shadow:0 0 0 3px var(--acc);transform:translateY(-3px)}
 .head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .die{width:40px;height:40px;flex:none;border:1.5px solid var(--sh);border-radius:9px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:5px}
-.die i{width:7px;height:7px;border-radius:50%;background:var(--sh);place-self:center}
+.die i{width:7px;height:7px;border-radius:50%;background:var(--acc);place-self:center}
 .card ul,.list{list-style:none;margin:0;padding:0}
 .card li{padding:9px 0 9px 26px;border-top:1px solid var(--line);position:relative;font-size:15px}
 .card li::before{content:"";position:absolute;left:2px;top:14px;width:13px;height:13px;border:1.5px solid var(--soft);border-radius:4px}
@@ -64,7 +65,7 @@ html{scroll-padding-top:16px;scroll-behavior:smooth}
 .chk li{padding-left:26px;position:relative}
 .chk li::before{content:"";position:absolute;left:2px;top:13px;width:13px;height:13px;border:1.5px solid var(--soft);border-radius:4px}
 .tag{display:inline-block;font-size:13px;color:var(--soft);margin-left:6px}
-.glow{background:var(--glowbg);border-color:color-mix(in srgb,var(--glow) 55%,transparent)}
+.glow{background:var(--sagebg);border-color:var(--sageline)}
 .thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:14px 0}
 .thumbs figure{margin:0}.thumbs svg{width:100%;height:auto;border-radius:8px;display:block}
 .thumbs figcaption{font-size:14px;margin-top:6px}.thumbs figcaption b{display:block}
