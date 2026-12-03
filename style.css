@@ -221,3 +221,8 @@ legend{font-weight:700;font-size:15px;padding:0;margin-bottom:8px}
 .library li.unused,.library li.unused b{color:var(--soft)}
 .library li.unused small{font-style:italic}
 .tag-line{display:block;font-size:13px;color:var(--soft);margin-bottom:4px}
+/* thumbnail first: two-step timer */
+.t-text{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
+.t-text small{font-size:13px;color:var(--soft)}
+.t-text small:empty{display:none}
+.rem.now{box-shadow:0 0 0 2px var(--sh)}

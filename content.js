@@ -103,6 +103,9 @@ const PNC_CONTENT = (() => {
     // Thumbnail first: the default habit, and other kinds for nights with more energy.
     thumbnails: {
       main: { name: 'Value thumbnail', text: 'stamp-sized, 3 value groups (light, mid, dark), about 2 minutes.' },
+      card: ['Thumbnail first', 'Stamp-sized, 3 value groups (light, mid, dark), about 2 min.'],
+      copy: ['Thumbnail first', 'Their painting, stamp-sized, 3 value groups. How did they plan the lights and darks?'],
+      minutes: 2,
       more: [
         { name: 'Three crops, pick one', text: 'three tiny thumbnails with different crops; paint the best one.' },
         { name: 'Color note', text: 'a small patch study of the main colors, handy with a new palette.' },

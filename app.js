@@ -9,8 +9,11 @@ const REMINDERS = {
   reference: ['Reference', "Next one from this week's shortlist. One swap."],
   palette: ['Palette', "3 colors from today's palette + 1 optional accent."],
   done: ['Done looks like', 'One sentence, so I know when to stop.'],
-  painting: PNC_CONTENT.copy.painting
+  painting: PNC_CONTENT.copy.painting,
+  thumb: PNC_CONTENT.thumbnails.card,
+  thumbcopy: PNC_CONTENT.thumbnails.copy
 };
+const THUMB_MS = PNC_CONTENT.thumbnails.minutes * 60000;
 
 // Every card is built from the checks library in content.js.
 const LIB = PNC_CONTENT;
@@ -54,6 +57,7 @@ function showStep(n) {
 
 function describe(p) {
   const parts = [];
+  if (p.thumb) parts.push('thumbnail first');
   if (p.timer) parts.push(`${p.timer} min timer`);
   if (p.avoid) parts.push('avoid card');
   if (p.wild === 'surprise') parts.push('surprise wildcard');
@@ -67,6 +71,8 @@ function openSetup(id, source) {
   $('setup-card').textContent = cardTitle(id);
   $$('.card-name', setup).forEach(el => { el.textContent = cardTitle(id); });
   $('setup-last').textContent = describe(prefs);
+  $('thumb-preview').textContent = REMINDERS[id === 'copy' ? 'thumbcopy' : 'thumb'][1];
+  $('thumb-opts').innerHTML = chip('thumb', 'yes', 'Yes', prefs.thumb) + chip('thumb', 'no', 'Not tonight', !prefs.thumb);
   $('timer-opts').innerHTML = TIMERS.map(m => chip('timer', m, m ? `${m} min` : 'Off', m === prefs.timer)).join('');
   $('avoid-opts').innerHTML = chip('avoid', 'yes', 'Yes', prefs.avoid) + chip('avoid', 'no', 'No', !prefs.avoid);
   $('avoid-preview').textContent = PNC_CONTENT.avoid.map(a => a.name).join(' · ');
@@ -84,14 +90,17 @@ function start(choice) {
   if (!(wild in WILD)) wild = null;
   session = {
     card: pending.id, started: Date.now(), ticks: [], rem: [], change: null, wild, wildTick: false, avoid: choice.avoid, plan: false,
+    thumb: choice.thumb,
     timer: choice.timer ? { min: choice.timer, endsAt: Date.now() + choice.timer * 60000, left: null } : null
   };
+  // With a thumbnail, the timer first gives it its own minutes; ticking the box starts the painting time.
+  if (session.timer && session.thumb) Object.assign(session.timer, { phase: 'thumb', endsAt: Date.now() + THUMB_MS });
   save();
   setup.close();
   openFocus(pending.source);
 }
 
-const SKIP = { 1: ['timer', '0'], 2: ['avoid', 'no'], 3: ['wild', 'none'] };
+const SKIP = { 1: ['thumb', 'no'], 2: ['timer', '0'], 3: ['avoid', 'no'], 4: ['wild', 'none'] };
 
 setup.addEventListener('click', e => {
   const skip = e.target.closest('[data-skip]');
@@ -103,7 +112,7 @@ setup.addEventListener('click', e => {
   if (go === null) return;
   if (go === 'cancel') setup.close();
   else if (go === 'start' && !steps[0].hidden) start(PNC.getPrefs());
-  else if (go === 'start' || go === '4') start({ timer: +picked('timer'), avoid: picked('avoid') === 'yes', wild: picked('wild') });
+  else if (go === 'start' || go === '5') start({ thumb: picked('thumb') === 'yes', timer: +picked('timer'), avoid: picked('avoid') === 'yes', wild: picked('wild') });
   else showStep(+go);
 });
 
@@ -123,8 +132,8 @@ roll.addEventListener('click', () => {
 
 /* ---------- focus mode ---------- */
 
-const remButton = key =>
-  `<button class="rem" type="button" data-rem="${key}" aria-pressed="${session.rem.includes(key)}"><b>${REMINDERS[key][0]}</b><span>${esc(REMINDERS[key][1])}</span></button>`;
+const remButton = (key, text = REMINDERS[key]) =>
+  `<button class="rem" type="button" data-rem="${key}" aria-pressed="${session.rem.includes(key)}"><b>${text[0]}</b><span>${esc(text[1])}</span></button>`;
 const tickRow = (checked, html, attr) =>
   `<label><input type="checkbox" ${attr}${checked ? ' checked' : ''}><span>${html}</span></label>`;
 
@@ -139,7 +148,8 @@ function renderFocus() {
   $('f-plan').hidden = !session.plan;
 
   // The full card already lists reference, palette and done-looks-like as its own questions.
-  $('rem-top').innerHTML = full ? '' : remButton(copy ? 'painting' : 'reference') + remButton('palette');
+  const thumb = session.thumb ? remButton('thumb', REMINDERS[copy ? 'thumbcopy' : 'thumb']) : '';
+  $('rem-top').innerHTML = full ? thumb : remButton(copy ? 'painting' : 'reference') + thumb + remButton('palette');
   $('f-change').hidden = !copy;
   $('f-change').innerHTML = copy
     ? `<p class="f-label" id="change-label">My one change</p><div class="chips" role="radiogroup" aria-labelledby="change-label">`
@@ -199,7 +209,12 @@ focus.addEventListener('click', e => {
     const on = rem.getAttribute('aria-pressed') !== 'true';
     rem.setAttribute('aria-pressed', on);
     session.rem = $$('.rem', focus).filter(r => r.getAttribute('aria-pressed') === 'true').map(r => r.dataset.rem);
+    const t = session.timer;
+    if (on && rem.dataset.rem === 'thumb' && t?.phase === 'thumb') {
+      Object.assign(t, { phase: 'paint', endsAt: Date.now() + t.min * 60000, left: null });
+    }
     save();
+    paintTimer();
     return;
   }
   const act = e.target.closest('[data-act]');
@@ -238,15 +253,19 @@ function paintTimer() {
   btn.hidden = !t;
   if (!t) return;
   const left = timerLeft();
-  const total = t.min * 60000;
+  const thumbing = t.phase === 'thumb';
+  const total = thumbing ? THUMB_MS : t.min * 60000;
   const up = left === 0;
   const secs = Math.ceil(left / 1000);
+  const upText = thumbing ? "Time's up · tick when done" : "Time's up";
   btn.classList.toggle('up', up);
   btn.classList.toggle('paused', !up && !t.endsAt);
   btn.querySelector('.arc').style.strokeDashoffset = up ? 0 : 100 * left / total;
-  btn.querySelector('span').textContent = up ? "Time's up" : `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
-  btn.setAttribute('aria-label', up ? "Time's up"
-    : `${Math.floor(secs / 60)} minutes ${secs % 60} seconds left. ${t.endsAt ? 'Tap to pause' : 'Paused, tap to resume'}`);
+  btn.querySelector('small').textContent = t.phase ? (thumbing ? 'Thumbnail' : 'Painting') : '';
+  btn.querySelector('.t-text>span').textContent = up ? upText : `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+  btn.setAttribute('aria-label', (t.phase ? `${thumbing ? 'Thumbnail' : 'Painting'}: ` : '') + (up ? upText
+    : `${Math.floor(secs / 60)} minutes ${secs % 60} seconds left. ${t.endsAt ? 'Tap to pause' : 'Paused, tap to resume'}`));
+  focus.querySelector('[data-rem=thumb]')?.classList.toggle('now', thumbing);
 }
 
 $('timer').addEventListener('click', () => {
@@ -316,6 +335,7 @@ $('done').addEventListener('click', async () => {
   const entry = { t: Date.now(), card: session.card };
   if (session.wild) entry.wild = session.wild;
   if (session.timer) entry.timer = session.timer.min;
+  if (session.thumb) entry.thumb = session.rem.includes('thumb');
   if (session.card === 'copy') {
     entry.step = 1;
     if (session.change !== null) entry.change = session.change;

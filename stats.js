@@ -151,7 +151,7 @@ $('import').addEventListener('change', async e => {
     const incoming = (Array.isArray(data) ? data : data.log || [])
       .filter(x => x && typeof x.t === 'number' && x.card in PNC.CARDS)
       .map(x => ({ t: x.t, card: String(x.card),
-        ...(x.wild in PNC.WILDS ? { wild: x.wild } : {}), ...(x.timer > 0 ? { timer: +x.timer } : {}),
+        ...(x.wild in PNC.WILDS ? { wild: x.wild } : {}), ...(x.timer > 0 ? { timer: +x.timer } : {}), ...(typeof x.thumb === 'boolean' ? { thumb: x.thumb } : {}),
         ...([1, 2, 3].includes(x.step) ? { step: x.step } : {}),
         ...(Number.isInteger(x.change) && x.change in PNC_CONTENT.copy.changes ? { change: x.change } : {}) }));
     const current = PNC.getLog();

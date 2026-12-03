@@ -41,7 +41,4 @@ Keep every item opt-in and out of the low-energy path (see CLAUDE.md, "simple an
 - **Reference photo beside the checks.** In focus mode, a Reference toggle (like the value plan toggle) widens the
   card and shows the night's reference photo next to the checklist. Pick it from Photos at start (kept only for that
   night), or later the next pin from a reference board. Until then: iPad Split View / Slide Over with Photos.
-- **Thumbnail first (habit).** A "Thumbnail first" reminder box between Reference and Palette in focus mode
-  (value thumbnail: stamp-sized, 3 value groups, ~2 min), on by default, with a yes/no step in Customize. Mockup shown.
-  Wording and kinds live in `content.js` (`thumbnails`); Studio already lists them. Timer behaviour still to decide.
-  Later: a habit count on the stats page ("7 of the last 10 nights"); Surprise me skips Notan when thumbnails are on.
+- **Thumbnail first, next.** Built (each logged night saves `thumb: true/false`). Later: a habit count on the stats page ("7 of the last 10 nights"); Surprise me skips Notan when thumbnails are on.

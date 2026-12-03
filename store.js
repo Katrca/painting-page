@@ -31,7 +31,7 @@ const PNC = (() => {
     weekStart,
     getSession: () => { const s = read(KEYS.session, null); return s && s.card in CARDS ? s : null; },
     setSession: s => write(KEYS.session, s),
-    getPrefs: () => ({ timer: 0, avoid: false, ...read(KEYS.prefs, {}) }),
+    getPrefs: () => ({ timer: 0, avoid: false, thumb: true, ...read(KEYS.prefs, {}) }),
     setPrefs: p => write(KEYS.prefs, p),
     getLog: () => read(KEYS.log, []).filter(e => e && typeof e.t === 'number' && e.card in CARDS),
     setLog: l => write(KEYS.log, l),

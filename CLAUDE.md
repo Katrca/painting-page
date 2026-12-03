@@ -26,19 +26,22 @@ A busy screen is overwhelming exactly on the nights the page is needed most.
 - **Picking a card means focus mode.** Selecting a card (by tapping it or rolling) never just highlights it in the grid.
   It opens the start wizard, then the card expands to nearly the whole screen over a dimmed page.
 - **Start wizard.** Step 1 is all a low-energy night sees: Start painting (with the last choices) or Customize.
-  Customize asks one thing per step: timer, avoid card, wildcard. Skip means "without it". In the wildcard step
+  Customize asks one thing per step: thumbnail first, timer, avoid card, wildcard. Skip means "without it". In the wildcard step
   Surprise me comes first and is preselected.
 - **Focus mode is locked.** Once started, it closes only through **Done painting** (logs the night)
   or **Stop without logging** (asks first). No ×, no Escape, no tapping the backdrop.
   A reload reopens it where it was.
-- **Order inside the card follows the night:** Reference, Palette (top) → the card's questions → wildcard → avoid card
+- **Order inside the card follows the night:** Reference, Thumbnail first, Palette (top) → the card's questions → wildcard → avoid card
   → **Done looks like** (bottom, last thing checked) → Done painting.
-- **Reference, Palette and Done looks like are reminders, not checklist rows.** They look like boxes with a title and
+- **Reference, Thumbnail first, Palette and Done looks like are reminders, not checklist rows.** They look like boxes with a title and
   a short line, and can still be ticked. The card's own questions are the checklist with checkboxes.
 - **Value plan is hidden by default.** A toggle widens the card and shows it as a second column beside the questions;
   turning it off returns the card to one narrower column.
 - **Timer and avoid card are optional,** chosen in the start wizard. Timer choices: off, 5, 10, 15, 20, 30 minutes.
   When the timer ends it only shows it; it never blocks or closes anything.
+- **Thumbnail first** is on by default on every card (full card and copy mode too), turned off with Not tonight
+  in Customize. With the timer on, the thumbnail gets its own 2 minutes first; ticking its box starts the painting
+  time. If its 2 minutes run out, the timer waits for the tick; it never switches on its own.
 - **Copy mode** ("Copy a painting", next to Roll a card) is for nights spent copying someone else's painting.
   It goes through the same wizard and locked focus card: The painting and Palette reminders, pick one change,
   three checks, Done looks like. It counts as step 1 toward my own by itself.
