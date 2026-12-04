@@ -124,6 +124,7 @@ for (const c of cards) {
 }
 
 $('copy-btn').addEventListener('click', e => openSetup('copy', e.currentTarget));
+$('full-btn').addEventListener('click', e => openSetup('full', e.currentTarget));
 
 roll.addEventListener('click', () => {
   const id = LIB.quickIds[Math.floor(Math.random() * LIB.quickIds.length)];

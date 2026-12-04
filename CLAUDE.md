@@ -42,6 +42,8 @@ A busy screen is overwhelming exactly on the nights the page is needed most.
 - **Thumbnail first** is on by default on every card (full card and copy mode too), turned off with Not tonight
   in Customize. With the timer on, the thumbnail gets its own 2 minutes first; ticking its box starts the painting
   time. If its 2 minutes run out, the timer waits for the tick; it never switches on its own.
+- **Header buttons:** Roll a card, Full card, Copy a painting. Full card opens the same wizard; its section
+  further down stays for reading.
 - **Copy mode** ("Copy a painting", next to Roll a card) is for nights spent copying someone else's painting.
   It goes through the same wizard and locked focus card: The painting and Palette reminders, pick one change,
   three checks, Done looks like. It counts as step 1 toward my own by itself.
