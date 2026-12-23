@@ -38,7 +38,8 @@ Keep every item opt-in and out of the low-energy path (see CLAUDE.md, "simple an
 - **Wording beyond houses and watercolor.** Media now: gouache and watercolor, maybe pastels; digital is on hold.
   "Sky mood" → mood of the light; "house" → main subject;
   check which questions only make sense in watercolor.
-- **Reference photo beside the checks.** In focus mode, a Reference toggle (like the value plan toggle) widens the
-  card and shows the night's reference photo next to the checklist. Pick it from Photos at start (kept only for that
-  night), or later the next pin from a reference board. Until then: iPad Split View / Slide Over with Photos.
+- **Reference photo, next.** Built: pick it from Photos with the Photo toggle. Later: the next pin from a reference board.
 - **Thumbnail first, next.** Built (each logged night saves `thumb: true/false`). Later: a habit count on the stats page ("7 of the last 10 nights"); Surprise me skips Notan when thumbnails are on.
+- **Self-hosted web app (decide later).** Not a native app and not in the App Store: the same page, served from our own
+  server at home. What the server adds: sync across devices (see the top of this file) and references from a Pinterest board.
+  Challenges and the reference photo don't need it.

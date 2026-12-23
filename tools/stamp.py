@@ -7,7 +7,7 @@ or visitors keep the old copy. Run before every commit that changes style.css or
 import hashlib, pathlib, re
 
 root = pathlib.Path(__file__).resolve().parent.parent
-assets = ['style.css', 'content.js', 'store.js', 'app.js', 'stats.js', 'studio.js', 'challenges.js']
+assets = ['style.css', 'content.js', 'store.js', 'photo.js', 'app.js', 'stats.js', 'studio.js', 'challenges.js']
 tags = {a: hashlib.sha1((root / a).read_bytes()).hexdigest()[:8] for a in assets}
 
 for page in ['index.html', 'stats.html', 'studio.html', 'challenges.html']:

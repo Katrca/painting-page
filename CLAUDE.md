@@ -2,8 +2,8 @@
 
 A static page (GitHub Pages, `Katrca/painting-page`, served at https://painting.kopina.si through Cloudflare).
 No build step: `index.html`, `studio.html`, `challenges.html`, `stats.html`, `style.css`, `content.js` (the checks library),
-`store.js`, `app.js`, `studio.js`, `challenges.js`, `stats.js`.
-History is kept in the browser's localStorage only; see `TODO.md` for syncing.
+`store.js`, `photo.js`, `app.js`, `studio.js`, `challenges.js`, `stats.js`.
+History is kept in the browser's localStorage only (the night's photo in IndexedDB); see `TODO.md` for syncing.
 
 ## Who uses it, and on what
 
@@ -37,6 +37,11 @@ A busy screen is overwhelming exactly on the nights the page is needed most.
   a short line, and can still be ticked. The card's own questions are the checklist with checkboxes.
 - **Value plan is hidden by default.** A toggle widens the card and shows it as a second column beside the questions;
   turning it off returns the card to one narrower column.
+- **Reference photo is hidden by default.** The Photo toggle, on every card, opens the iPad's photo picker the first time;
+  after that it shows or hides the photo beside the questions. Photo and value plan share the second column, one at a time.
+  Adding a photo ticks the reference reminder. Tapping the photo grows it to the whole screen, never cropped; tapping again
+  shrinks it back. Only the timer shows on top of it, and only when the timer is on.
+  The photo never leaves the device (`photo.js`, IndexedDB) and is forgotten when the night ends.
 - **Timer and avoid card are optional,** chosen in the start wizard. Timer choices: off, 5, 10, 15, 20, 30 minutes.
   When the timer ends it only shows it; it never blocks or closes anything.
 - **Thumbnail first** is on by default on every card (full card and copy mode too), turned off with Not tonight

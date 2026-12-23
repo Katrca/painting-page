@@ -110,6 +110,7 @@ function start(choice) {
   // With a thumbnail, the timer first gives it its own minutes; ticking the box starts the painting time.
   if (session.timer && session.thumb) Object.assign(session.timer, { phase: 'thumb', endsAt: Date.now() + THUMB_MS });
   save();
+  forgetPhoto();
   setup.close();
   openFocus(pending.source);
 }
@@ -162,7 +163,10 @@ function renderFocus() {
   $('focus-title').textContent = full ? 'Full card' : cardTitle(id);
   focus.querySelector('.f-top .k').textContent = copy ? 'Paint night · step 1 toward my own' : plan ? 'Paint night · pen only' : 'Paint night';
   $('done').textContent = plan ? 'Done planning' : 'Done painting';
-  focus.classList.toggle('wide', session.plan);
+  const photo = !!(session.photo && photoUrl);
+  focus.classList.toggle('wide', session.plan || photo);
+  $('photo-toggle').setAttribute('aria-pressed', photo);
+  $('f-photo').hidden = !photo;
   $('plan-toggle').setAttribute('aria-pressed', session.plan);
   $('f-plan').hidden = !session.plan;
 
@@ -254,9 +258,116 @@ focus.addEventListener('click', e => {
 
 $('plan-toggle').addEventListener('click', () => {
   session.plan = !session.plan;
+  session.photo = false;
   save();
   renderFocus();
 });
+
+/* ---------- reference photo ---------- */
+
+let photoUrl = null;
+const big = $('big');
+const bigImg = big.querySelector('img');
+const smallShot = $('photo-small');
+
+function showPhoto(blob) {
+  if (photoUrl) URL.revokeObjectURL(photoUrl);
+  photoUrl = blob ? URL.createObjectURL(blob) : null;
+  for (const img of [smallShot.firstElementChild, bigImg]) {
+    if (photoUrl) img.src = photoUrl; else img.removeAttribute('src');
+  }
+}
+function forgetPhoto() {
+  showPhoto(null);
+  PNCPhoto.clear().catch(() => {});
+}
+async function restorePhoto() {
+  const night = session;
+  const blob = await PNCPhoto.load().catch(() => null);
+  if (!blob || session !== night || photoUrl) return;
+  showPhoto(blob);
+  renderFocus();
+}
+
+$('photo-toggle').addEventListener('click', () => {
+  if (!photoUrl) { $('photo-file').click(); return; }
+  session.photo = !session.photo;
+  if (session.photo) session.plan = false;
+  save();
+  renderFocus();
+});
+$('photo-change').addEventListener('click', () => $('photo-file').click());
+
+$('photo-file').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file || !session) return;
+  const night = session;
+  let blob;
+  try { blob = await PNCPhoto.shrink(file); } catch { alert('Could not open that photo.'); return; }
+  if (session !== night) return;
+  showPhoto(blob);
+  session.photo = true;
+  session.plan = false;
+  // Having the photo is the reference step, whichever form it takes on this card.
+  const add = (list, x) => { if (!list.includes(x)) list.push(x); };
+  if (session.card === 'full') {
+    const i = LIB.cardItems('full').findIndex(it => it.id === 'reference');
+    if (i >= 0) add(session.ticks, i);
+  } else {
+    add(session.rem, { copy: 'painting', plan: 'photo' }[session.card] ?? 'reference');
+  }
+  save();
+  renderFocus();
+  await PNCPhoto.save(blob).catch(() => {});
+  if (!photoUrl) PNCPhoto.clear().catch(() => {});
+});
+
+// The photo grows out of the card and shrinks back into it.
+let bigMoving = false;
+let closeNext = false; // tapped again while still opening
+async function moveBig(opening) {
+  if (reduceMotion()) return [];
+  const s = smallShot.getBoundingClientRect();
+  const b = bigImg.getBoundingClientRect();
+  const k = s.width / b.width;
+  const dx = s.left + s.width / 2 - (b.left + b.width / 2);
+  const dy = s.top + s.height / 2 - (b.top + b.height / 2);
+  const opts = { duration: opening ? 480 : 380, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' };
+  const move = (el, from, to) => el.animate(opening ? [from, to] : [to, from], opts);
+  smallShot.style.visibility = 'hidden';
+  const moves = [
+    move(bigImg, { transform: `translate(${dx}px,${dy}px) scale(${k})`, borderRadius: `${12 / k}px` }, { transform: 'none', borderRadius: '0px' }),
+    move(big, { backgroundColor: 'rgba(21,25,28,0)' }, { backgroundColor: 'rgb(21,25,28)' }),
+    move($('big-time'), { opacity: 0 }, { opacity: 1 })
+  ];
+  await Promise.all(moves.map(m => m.finished)).catch(() => {});
+  return moves;
+}
+smallShot.addEventListener('click', async () => {
+  if (bigMoving || big.open) return;
+  bigMoving = true;
+  closeNext = false;
+  await bigImg.decode().catch(() => {});
+  bigImg.style.setProperty('--ratio', bigImg.naturalWidth / bigImg.naturalHeight);
+  paintTimer();
+  big.showModal();
+  (await moveBig(true)).forEach(m => m.cancel());
+  bigMoving = false;
+  if (closeNext) closeBig();
+});
+async function closeBig() {
+  if (bigMoving) { closeNext = true; return; }
+  if (!big.open) return;
+  bigMoving = true;
+  const moves = await moveBig(false);
+  big.close();
+  moves.forEach(m => m.cancel());
+  bigMoving = false;
+}
+big.addEventListener('click', closeBig);
+big.addEventListener('cancel', e => { e.preventDefault(); closeBig(); });
+big.addEventListener('close', () => { smallShot.style.visibility = ''; });
 
 /* ---------- timer ---------- */
 
@@ -271,6 +382,7 @@ function paintTimer() {
   const btn = $('timer');
   const t = session?.timer;
   btn.hidden = !t;
+  $('big-time').hidden = !t;
   if (!t) return;
   const left = timerLeft();
   const thumbing = t.phase === 'thumb';
@@ -283,6 +395,7 @@ function paintTimer() {
   btn.querySelector('.arc').style.strokeDashoffset = up ? 0 : 100 * left / total;
   btn.querySelector('small').textContent = t.phase ? (thumbing ? 'Thumbnail' : 'Painting') : '';
   btn.querySelector('.t-text>span').textContent = up ? upText : `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+  $('big-time').textContent = (thumbing && !up ? 'Thumbnail ' : '') + btn.querySelector('.t-text>span').textContent;
   btn.setAttribute('aria-label', (t.phase ? `${thumbing ? 'Thumbnail' : 'Painting'}: ` : '') + (up ? upText
     : `${Math.floor(secs / 60)} minutes ${secs % 60} seconds left. ${t.endsAt ? 'Tap to pause' : 'Paused, tap to resume'}`));
   focus.querySelector('[data-rem=thumb]')?.classList.toggle('now', thumbing);
@@ -349,6 +462,7 @@ $('stop').addEventListener('click', async () => {
   session = null;
   save();
   await closeFocus();
+  forgetPhoto();
 });
 
 $('done').addEventListener('click', async () => {
@@ -442,7 +556,11 @@ function showToast(text, onUndo) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(hideToast, 7000);
 }
-function hideToast() { toast.classList.remove('show'); }
+function hideToast() {
+  toast.classList.remove('show');
+  // Undo brings the night back right after this call, so the photo goes only once that chance has passed.
+  queueMicrotask(() => { if (!session) forgetPhoto(); });
+}
 
 function confetti(x, y) {
   if (reduceMotion()) return;
@@ -479,5 +597,5 @@ function confetti(x, y) {
   })(start);
 }
 
-if (session) openFocus(null);
+if (session) { openFocus(null); restorePhoto(); } else forgetPhoto();
 }

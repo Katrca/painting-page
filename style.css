@@ -160,7 +160,7 @@ legend{font-weight:700;font-size:15px;padding:0;margin-bottom:8px}
 .f-main .grow{flex:1;min-height:16px}
 .reminders{display:flex;gap:12px}
 #rem-top{margin-bottom:8px}
-.rem{flex:1;position:relative;text-align:left;font:inherit;padding:12px 44px 12px 14px;border-radius:12px;border:1.5px solid var(--sageline);background:transparent;color:var(--ink);min-height:56px;cursor:pointer}
+.rem{flex:1;position:relative;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;font:inherit;padding:12px 44px 12px 14px;border-radius:12px;border:1.5px solid var(--sageline);background:transparent;color:var(--ink);min-height:56px;cursor:pointer}
 .rem b{display:block;font-size:16px}.rem span{font-size:14px;color:var(--soft)}
 .rem::after{content:"";position:absolute;top:12px;right:12px;width:20px;height:20px;box-sizing:border-box;border:1.5px solid var(--sageline);border-radius:50%}
 .rem[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:var(--sageink)}
@@ -246,3 +246,15 @@ legend{font-weight:700;font-size:15px;padding:0;margin-bottom:8px}
 .challenge .row{margin-top:14px}
 /* four header buttons need their own row in portrait */
 @media(max-width:1100px){.top>.wrap:first-child{grid-template-columns:minmax(0,1fr)}.hero-actions{justify-content:flex-start}}
+/* reference photo beside the checks, and full screen */
+.f-photo{position:sticky;top:0;align-self:start;display:flex;flex-direction:column;align-items:center;gap:4px}
+.f-photo[hidden]{display:none}
+.shot{all:unset;display:block;cursor:pointer;border-radius:12px;max-width:100%}
+.shot img{display:block;max-width:100%;max-height:62dvh;border-radius:12px}
+.shot:focus-visible{outline:2px solid var(--sh);outline-offset:3px}
+.big{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#15191c;overflow:hidden}
+.big::backdrop{background:transparent}
+.big button{all:unset;display:grid;place-items:center;width:100%;height:100%;cursor:pointer}
+.big img{display:block;width:min(100vw,100dvh*var(--ratio,1));height:auto}
+.big-time{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;padding:6px 14px;border-radius:999px;background:rgba(21,25,28,.72);color:#e8ecef;font-size:17px;font-variant-numeric:tabular-nums;pointer-events:none}
+@media(max-width:760px){.f-photo{position:static;order:-1}}
