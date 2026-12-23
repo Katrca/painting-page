@@ -108,7 +108,7 @@ const PNC_CONTENT = (() => {
     thumbnails: {
       main: { name: 'Value thumbnail', text: 'stamp-sized, 3 value groups (light, mid, dark), about 2 minutes.' },
       card: ['Thumbnail first', 'Stamp-sized, 3 value groups (light, mid, dark), about 2 min.'],
-      copy: ['Thumbnail first', 'Their painting, stamp-sized, 3 value groups. How did they plan the lights and darks?'],
+      copy: ['Thumbnail first', 'Their painting, stamp-sized, 3 value groups. How did they plan the lights and darks? What did they leave out?'],
       minutes: 2,
       more: [
         { name: 'Three crops, pick one', text: 'three tiny thumbnails with different crops; paint the best one.' },
@@ -133,15 +133,34 @@ const PNC_CONTENT = (() => {
         '<b>Make the change on purpose:</b> decide it before the first wash, not halfway.'
       ]
     },
-    // Look back: questions for after painting, most useful first in `one`.
+    // Plan a photo: a pen-only night that ends with thumbnails instead of a painting.
+    plan: {
+      title: 'Plan a photo',
+      photo: ['The photo', "Next one from this week's shortlist."],
+      about: ["It's about…", 'One sentence: "small house under a huge sky".'],
+      checks: [
+        '<b>Three thumbnails:</b> a different crop or horizon each time.',
+        '<b>Three tones:</b> 4 to 6 big shapes. Lightest light meets darkest dark at the subject.',
+        "<b>Don't obey the photo:</b> remove or move one thing.",
+        '<b>Pick the best:</b> paint it another night, only if I feel like it.'
+      ]
+    },
+    // In order. With a `card`, every logged night of that card counts; without one, it's counted by hand.
+    challenges: [
+      { id: 'photos', title: 'Ten photos, three thumbnails each', goal: 10, card: 'plan',
+        text: 'Thirty decisions, no painting needed. Every Plan a photo night fills one.' },
+      { id: 'finished', title: 'Ten finished paintings', goal: 10,
+        text: 'Gouache, watercolor or pastels. Start with my favorite thumbnails.' }
+    ],
+    // Look back: questions for after painting; `one` is the single most useful of them.
     lookback: {
       one: 'What one thing would improve this the most?',
       all: [
-        { name: 'Focal point', text: 'did it read immediately? If not where I intended, the values need work.' },
-        { name: 'Values', text: 'did I protect my value structure?' },
-        { name: 'Quiet areas', text: 'did I overwork secondary areas? Could more have stayed quieter?' },
-        { name: 'Clarity', text: 'where did I lose it?' },
-        { name: 'One thing', text: 'what one thing would improve this the most?' }
+        { id: 'focal', name: 'Focal point', text: 'did it read immediately? If not where I intended, the values need work.' },
+        { id: 'values', name: 'Values', text: 'did I protect my value structure?' },
+        { id: 'quiet', name: 'Quiet areas', text: 'did I overwork secondary areas? Could more have stayed quieter?' },
+        { id: 'clarity', name: 'Clarity', text: 'where did I lose it?' },
+        { id: 'one', name: 'One thing', text: 'what one thing would improve this the most?' }
       ]
     },
     steps: {

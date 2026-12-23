@@ -21,27 +21,20 @@ Keep every item opt-in and out of the low-energy path (see CLAUDE.md, "simple an
 
 - **Start wizard (revisit).** Built: Start painting with the last choices, or Customize (timer, avoid card, wildcard).
   After some real nights, check whether Customize is ever used. If never, drop it.
-- **Optional look back after Done.** One tap: did the plan hold (yes / partly / no), plus an optional
-  "next time try…" line that shows when the next paint night starts.
+- **Last look back at the start.** Show the last "one thing" answer when the next paint night starts.
 - **Focus decks.** Composition is the first focus. Others: value, colour temperature, edges, mark-making,
   drawing and proportion, perspective, portrait light. A focus = its own 6 quick cards, full card and wildcards.
   Picked for a few weeks on a relaxed day, like the guest palette. Stats per focus.
   Built from the skill of each check in `content.js`; needs a few more checks per skill first
   (today: Value 5, Composition 4, Color 4, Edges and marks 2, Mood 1).
 - **Stats by skill.** Count the skills of each night's checks, to see what's practised and what isn't.
-- **Plan a photo (replaces "minimum night").** A mode like Copy a painting that ends with thumbnails and counts as a
-  night, about 15 minutes with a pen: what it's about in one sentence; three thumbnails; three tones, 4 to 6 big
-  shapes, lightest against darkest at the subject; remove or move one thing; pick the best.
-  Copy mode's thumbnail line also gets "What did they leave out?".
+- **Fourth header button (revisit).** If the header feels busy, move Full card back to its own section.
 - **References from a board (decide later).** Show the next reference from a saved board instead of searching.
   Pinterest: a board's `.rss` feed works (newest 25 pins, images included) but can't be read from the browser,
   so it needs a server: the point to turn this into a real self-hosted app. Are.na: open API readable from the
   browser, so the page can stay static. Raindrop.io: needs a personal token.
-- **Challenges for energy nights.** Bigger constraints than wildcards (e.g. paint loosely: no pencil, two brushes).
-  In this order:
-  1. Ten photos, three thumbnails each (different crop or horizon, three tones). Practises deciding, not painting.
-  2. Ten finished paintings.
-  Their own page, linked from the header. Never on the default path.
+- **More challenges.** Built: ten photos, then ten finished paintings (`challenges` in `content.js`).
+  Later: bigger constraints than wildcards, e.g. paint loosely (no pencil, two brushes).
 - **Wording beyond houses and watercolor.** Media now: gouache and watercolor, maybe pastels; digital is on hold.
   "Sky mood" → mood of the light; "house" → main subject;
   check which questions only make sense in watercolor.

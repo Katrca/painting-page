@@ -52,6 +52,9 @@ document.addEventListener('focusin', e => { const c = e.target.closest('.col'); 
 document.addEventListener('focusout', e => { if (e.target.closest('.col')) hideTip(); });
 document.addEventListener('click', e => { const c = e.target.closest('.col'); if (c) showTip(c); else hideTip(); });
 
+const lookLines = look => PNC_CONTENT.lookback.all
+  .filter(q => look?.[q.id]).map(q => `<small class="said"><b>${q.name}:</b> ${esc(look[q.id])}</small>`).join('');
+
 function render() {
   const log = PNC.getLog().sort((a, b) => a.t - b.t);
   const empty = log.length === 0;
@@ -84,7 +87,7 @@ function render() {
 
     hbars($('bywild'), [...Object.entries(PNC.WILDS).map(([id, label]) =>
       ({ label, n: log.filter(e => e.wild === id).length })),
-      { label: 'No wildcard', n: log.filter(e => !e.wild).length }]);
+      { label: 'No wildcard', n: log.filter(e => !e.wild && e.card !== 'plan').length }]);
 
     // Toward my own: nights per step; the step painted most this month is highlighted.
     const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime();
@@ -98,7 +101,7 @@ function render() {
       `<li class="${st.n === top.n ? 'cur' : ''}"><span class="n">${st.n}</span>`
       + `<span class="t">${esc(st.name)}${st.text ? `<small>${esc(st.text)}</small>` : ''}</span>`
       + `<span class="c">${plural(st.all, 'night', 'nights')}</span></li>`).join('');
-    const untagged = log.filter(e => !e.step).length;
+    const untagged = log.filter(e => !e.step && e.card !== 'plan').length;
     $('ladder-note').textContent = (top.n ? 'Highlighted: the step painted most this month. ' : '')
       + (untagged ? `${plural(untagged, 'night', 'nights')} without a step.` : '');
 
@@ -118,7 +121,7 @@ function render() {
 
   const shown = log.slice(-30).reverse();
   $('recent').innerHTML = shown.length ? shown.map(e =>
-    `<tr><td>${esc(fmtDay.format(e.t))}</td><td>${esc(fmtTime.format(e.t))}</td><td>${esc(PNC.CARDS[e.card] + (e.change in PNC_CONTENT.copy.changes ? `: ${PNC_CONTENT.copy.changes[e.change]}` : '') + (e.wild ? ` + ${PNC.WILDS[e.wild]}` : '') + (e.timer ? `, ${e.timer} min` : '') + (e.step ? ` · step ${e.step}` : ''))}</td>`
+    `<tr><td>${esc(fmtDay.format(e.t))}</td><td>${esc(fmtTime.format(e.t))}</td><td>${esc(PNC.CARDS[e.card] + (e.change in PNC_CONTENT.copy.changes ? `: ${PNC_CONTENT.copy.changes[e.change]}` : '') + (e.wild ? ` + ${PNC.WILDS[e.wild]}` : '') + (e.timer ? `, ${e.timer} min` : '') + (e.step ? ` · step ${e.step}` : ''))}${lookLines(e.look)}</td>`
     + `<td><button class="del" type="button" data-t="${e.t}" aria-label="Remove ${esc(fmtDay.format(e.t))} ${esc(PNC.CARDS[e.card])}">Remove</button></td></tr>`).join('')
     : '<tr><td colspan="4">Nothing yet.</td></tr>';
   $('more').hidden = log.length <= 30;
@@ -133,7 +136,7 @@ $('recent').addEventListener('click', e => {
 });
 
 $('export').addEventListener('click', () => {
-  const data = { app: 'paint-night-card', version: 1, exported: new Date().toISOString(), log: PNC.getLog() };
+  const data = { app: 'paint-night-card', version: 1, exported: new Date().toISOString(), log: PNC.getLog(), finished: PNC.getFinished() };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
   a.download = `paint-nights-${new Date().toISOString().slice(0, 10)}.json`;
@@ -153,11 +156,14 @@ $('import').addEventListener('change', async e => {
       .map(x => ({ t: x.t, card: String(x.card),
         ...(x.wild in PNC.WILDS ? { wild: x.wild } : {}), ...(x.timer > 0 ? { timer: +x.timer } : {}), ...(typeof x.thumb === 'boolean' ? { thumb: x.thumb } : {}),
         ...([1, 2, 3].includes(x.step) ? { step: x.step } : {}),
-        ...(Number.isInteger(x.change) && x.change in PNC_CONTENT.copy.changes ? { change: x.change } : {}) }));
+        ...(Number.isInteger(x.change) && x.change in PNC_CONTENT.copy.changes ? { change: x.change } : {}),
+        ...(PNC.cleanLook(x.look) ? { look: PNC.cleanLook(x.look) } : {}) }));
     const current = PNC.getLog();
     const seen = new Set(current.map(x => x.t));
     const added = incoming.filter(x => !seen.has(x.t));
     PNC.setLog(current.concat(added).sort((a, b) => a.t - b.t));
+    const finished = (Array.isArray(data.finished) ? data.finished : []).filter(t => typeof t === 'number');
+    PNC.setFinished([...new Set([...PNC.getFinished(), ...finished])].sort((a, b) => a - b));
     $('msg').textContent = `Imported ${plural(added.length, 'paint night', 'paint nights')}`
       + (incoming.length > added.length ? ` (${incoming.length - added.length} already here).` : '.');
     render();

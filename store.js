@@ -1,10 +1,11 @@
 // Everything is kept in this browser's localStorage; there is no server.
 const PNC = (() => {
-  const KEYS = { session: 'pnc.session.v1', prefs: 'pnc.prefs.v1', log: 'pnc.log.v1' };
+  const KEYS = { session: 'pnc.session.v1', prefs: 'pnc.prefs.v1', log: 'pnc.log.v1', finished: 'pnc.finished.v1' };
   const CARDS = {
     ...Object.fromEntries(PNC_CONTENT.quickIds.map(id => [id, PNC_CONTENT.cards[id].title])),
     full: 'Full card',
-    copy: PNC_CONTENT.copy.title
+    copy: PNC_CONTENT.copy.title,
+    plan: PNC_CONTENT.plan.title
   };
   const WILDS = { mark: 'One mark rule', accent: 'One accent', notan: 'Notan' };
   const read = (key, fallback) => {
@@ -25,7 +26,16 @@ const PNC = (() => {
     s.setDate(s.getDate() - ((s.getDay() + 6) % 7));
     return s.getTime();
   };
+  // Look back answers: known questions only, empty ones dropped; null when nothing was written.
+  const cleanLook = look => {
+    const kept = PNC_CONTENT.lookback.all.flatMap(({ id }) => {
+      const text = typeof look?.[id] === 'string' ? look[id].trim() : '';
+      return text ? [[id, text]] : [];
+    });
+    return kept.length ? Object.fromEntries(kept) : null;
+  };
   return {
+    cleanLook,
     CARDS,
     WILDS,
     weekStart,
@@ -35,6 +45,9 @@ const PNC = (() => {
     setPrefs: p => write(KEYS.prefs, p),
     getLog: () => read(KEYS.log, []).filter(e => e && typeof e.t === 'number' && e.card in CARDS),
     setLog: l => write(KEYS.log, l),
+    // Finished paintings, as timestamps, ticked by hand on the Challenges page.
+    getFinished: () => read(KEYS.finished, []).filter(t => typeof t === 'number'),
+    setFinished: f => write(KEYS.finished, f),
     thisWeek: log => { const s = weekStart(); return log.filter(e => e.t >= s).length; }
   };
 })();

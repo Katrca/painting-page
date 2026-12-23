@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Paint night">
 <link rel="preload" href="fonts/NunitoSans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/YoungSerif-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=5662d2a2">
+<link rel="stylesheet" href="style.css?v=b07f4210">
 </head>
 <body>
 <header class="band top">
@@ -19,9 +19,9 @@
    <h1>Paint Night Card</h1>
    <p>Roll or pick a card, or copy a painting you love with one change. Paint for 10 minutes. The night counts.</p>
   </div>
-  <div class="hero-actions"><button class="roll" id="roll" type="button">Roll a card</button><button class="roll ghost" id="full-btn" type="button">Full card</button><button class="roll ghost" id="copy-btn" type="button">Copy a painting</button></div>
+  <div class="hero-actions"><button class="roll" id="roll" type="button">Roll a card</button><button class="roll ghost" id="full-btn" type="button">Full card</button><button class="roll ghost" id="copy-btn" type="button">Copy a painting</button><button class="roll ghost" id="plan-btn" type="button">Plan a photo</button></div>
  </div>
- <nav class="wrap jump" aria-label="Pages"><a href="#value">Value plan</a><a class="stats" href="studio.html">Studio</a><a class="stats" href="stats.html">Stats</a></nav>
+ <nav class="wrap jump" aria-label="Pages"><a href="#value">Value plan</a><a class="stats" href="studio.html">Studio</a><a class="stats" href="challenges.html">Challenges</a><a class="stats" href="stats.html">Stats</a></nav>
 </header>
 
 <section class="band deck">
@@ -117,17 +117,32 @@
  <div class="f-foot"><button class="link" type="button" id="stop">Stop without logging</button><button class="done" type="button" id="done">Done painting</button></div>
 </dialog>
 
-<dialog class="sheet" id="step-ask" aria-labelledby="step-title">
- <p class="k">Optional</p>
- <h2 id="step-title">Tonight was…</h2>
- <div class="chips" id="step-opts"></div>
- <div class="actions"><button class="btn ghost" type="button" id="step-skip">Skip</button></div>
+<dialog class="sheet" id="after" aria-labelledby="after-title">
+ <div data-view="choose">
+  <h2 id="after-title" tabindex="-1">Night logged</h2>
+  <p class="note">No posting. No judging. Just curiosity.</p>
+  <div class="actions"><button class="btn" type="button" data-after="close">Just done</button><button class="btn ghost" type="button" data-after="one">One question</button><button class="btn ghost" type="button" data-after="full">Full look back</button></div>
+  <div class="after-step" id="after-step">
+   <p class="k" id="step-label">Tonight was… (optional)</p>
+   <div class="chips" id="step-opts" role="group" aria-labelledby="step-label"></div>
+  </div>
+ </div>
+ <div data-view="one" hidden>
+  <h2 id="one-title" tabindex="-1"></h2>
+  <textarea class="field" rows="3" data-look="one" aria-labelledby="one-title" placeholder="A few words, or just think it over"></textarea>
+  <div class="actions"><button class="btn" type="button" data-after="close">Done</button><button class="link" type="button" data-after="choose">Back</button></div>
+ </div>
+ <div data-view="full" hidden>
+  <h2 tabindex="-1">Look back</h2>
+  <div id="look-fields"></div>
+  <div class="actions"><button class="btn" type="button" data-after="close">Done</button><button class="link" type="button" data-after="choose">Back</button></div>
+ </div>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span></span><button type="button">Undo</button></div>
 
-<script src="content.js?v=71b01ffc"></script>
-<script src="store.js?v=a1754488"></script>
-<script src="app.js?v=9343edb6"></script>
+<script src="content.js?v=7fd23d90"></script>
+<script src="store.js?v=9b8a4c26"></script>
+<script src="app.js?v=1edf705e"></script>
 </body>
 </html>

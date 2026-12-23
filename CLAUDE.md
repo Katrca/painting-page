@@ -1,8 +1,8 @@
 # Paint Night Card
 
 A static page (GitHub Pages, `Katrca/painting-page`, served at https://painting.kopina.si through Cloudflare).
-No build step: `index.html`, `studio.html`, `stats.html`, `style.css`, `content.js` (the checks library),
-`store.js`, `app.js`, `studio.js`, `stats.js`.
+No build step: `index.html`, `studio.html`, `challenges.html`, `stats.html`, `style.css`, `content.js` (the checks library),
+`store.js`, `app.js`, `studio.js`, `challenges.js`, `stats.js`.
 History is kept in the browser's localStorage only; see `TODO.md` for syncing.
 
 ## Who uses it, and on what
@@ -42,12 +42,16 @@ A busy screen is overwhelming exactly on the nights the page is needed most.
 - **Thumbnail first** is on by default on every card (full card and copy mode too), turned off with Not tonight
   in Customize. With the timer on, the thumbnail gets its own 2 minutes first; ticking its box starts the painting
   time. If its 2 minutes run out, the timer waits for the tick; it never switches on its own.
-- **Header buttons:** Roll a card, Full card, Copy a painting. Full card opens the same wizard; its section
+- **Header buttons:** Roll a card, Full card, Copy a painting, Plan a photo (own row in portrait). Full card opens the same wizard; its section
   further down stays for reading.
 - **Copy mode** ("Copy a painting", next to Roll a card) is for nights spent copying someone else's painting.
   It goes through the same wizard and locked focus card: The painting and Palette reminders, pick one change,
   three checks, Done looks like. It counts as step 1 toward my own by itself.
-- **Toward my own:** after Done on any other card, one optional tap asks which step the night was (or Skip).
+- **Plan a photo** is a pen-only night for tired evenings: it ends with thumbnails and counts as a full night.
+  Its wizard only offers the timer; no thumbnail box, palette, wildcard or avoid card. Done planning goes straight to the toast.
+- **After Done painting** (the night is already logged) one small screen offers Just done, One question or Full look back.
+  Just done is always one tap; writing is optional and shows under the night in Stats.
+- **Toward my own:** on that same screen, one optional tap says which step the night was (not in copy mode).
   The stats page shows nights per step.
 - **Wildcard:** pick one or "Surprise me"; it becomes an extra tickable line on the card and is saved with the night.
 - The screen stays awake while focus mode is open.
@@ -55,7 +59,8 @@ A busy screen is overwhelming exactly on the nights the page is needed most.
   Their questions read as a checklist (empty squares, dividers) but can't be ticked; ticking only happens in focus mode.
 - Info panels (not the cards) highlight on tap as a reading aid, one at a time. Panels in a grid are all the same size.
 - **Pages:** the card page holds only what's needed at the easel (quick cards, full card, value plan).
-  The Studio page is information only (rules and plans, grouped in sections). Challenges get their own page.
+  The Studio page is information only (rules and plans, grouped in sections). Challenges have their own page,
+  without deadlines or streaks: Plan a photo nights count by themselves, finished paintings are tapped by hand.
   Stats has its own page.
 
 ## Checks library

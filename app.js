@@ -11,7 +11,9 @@ const REMINDERS = {
   done: ['Done looks like', 'One sentence, so I know when to stop.'],
   painting: PNC_CONTENT.copy.painting,
   thumb: PNC_CONTENT.thumbnails.card,
-  thumbcopy: PNC_CONTENT.thumbnails.copy
+  thumbcopy: PNC_CONTENT.thumbnails.copy,
+  photo: PNC_CONTENT.plan.photo,
+  about: PNC_CONTENT.plan.about
 };
 const THUMB_MS = PNC_CONTENT.thumbnails.minutes * 60000;
 
@@ -26,8 +28,9 @@ $('full-list').innerHTML = LIB.cardItems('full').map(it => `<li>${cardLine(it)}<
 const cards = $$('[data-card]');
 const cardEl = id => cards.find(c => c.dataset.card === id);
 const COPY = PNC_CONTENT.copy;
-const cardTitle = id => id === 'copy' ? COPY.title : cardEl(id).querySelector('.pick').textContent;
-const cardItems = id => id === 'copy' ? COPY.checks : LIB.cardItems(id).map(cardLine);
+const MODES = { copy: COPY, plan: PNC_CONTENT.plan };
+const cardTitle = id => MODES[id]?.title ?? cardEl(id).querySelector('.pick').textContent;
+const cardItems = id => MODES[id]?.checks ?? LIB.cardItems(id).map(cardLine);
 const WILD_IDS = Object.keys(PNC.WILDS);
 const WILD = PNC_CONTENT.wilds;
 
@@ -66,8 +69,14 @@ function describe(p) {
 }
 
 function openSetup(id, source) {
-  const prefs = PNC.getPrefs();
+  const plan = id === 'plan';
+  const prefs = plan ? { timer: PNC.getPrefs().timer } : PNC.getPrefs();
   pending = { id, source };
+  // Plan a photo has nothing to customize but the timer, so its wizard is only that step.
+  setup.classList.toggle('plan', plan);
+  $('setup-title').textContent = plan ? 'Ready to plan?' : 'Ready to paint?';
+  steps[0].querySelector('.btn').textContent = plan ? 'Start planning' : 'Start painting';
+  steps[2].querySelector('.btn').textContent = plan ? 'Start planning' : 'Next';
   $('setup-card').textContent = cardTitle(id);
   $$('.card-name', setup).forEach(el => { el.textContent = cardTitle(id); });
   $('setup-last').textContent = describe(prefs);
@@ -84,7 +93,12 @@ function openSetup(id, source) {
 }
 
 function start(choice) {
-  PNC.setPrefs(choice);
+  if (pending.id === 'plan') {
+    PNC.setPrefs({ ...PNC.getPrefs(), timer: choice.timer });
+    choice = { timer: choice.timer, thumb: false, avoid: false, wild: null };
+  } else {
+    PNC.setPrefs(choice);
+  }
   let wild = choice.wild;
   if (wild === 'surprise') wild = WILD_IDS[Math.floor(Math.random() * WILD_IDS.length)];
   if (!(wild in WILD)) wild = null;
@@ -108,7 +122,8 @@ setup.addEventListener('click', e => {
     const [name, value] = SKIP[skip.dataset.skip];
     setup.querySelector(`input[name=${name}][value="${value}"]`).checked = true;
   }
-  const go = e.target.closest('[data-go]')?.dataset.go ?? (skip ? String(+skip.dataset.skip + 1) : null);
+  let go = e.target.closest('[data-go]')?.dataset.go ?? (skip ? String(+skip.dataset.skip + 1) : null);
+  if (pending?.id === 'plan') go = steps[0].hidden ? { 1: '0', 3: 'start' }[go] ?? go : { 1: '2' }[go] ?? go;
   if (go === null) return;
   if (go === 'cancel') setup.close();
   else if (go === 'start' && !steps[0].hidden) start(PNC.getPrefs());
@@ -124,6 +139,7 @@ for (const c of cards) {
 }
 
 $('copy-btn').addEventListener('click', e => openSetup('copy', e.currentTarget));
+$('plan-btn').addEventListener('click', e => openSetup('plan', e.currentTarget));
 $('full-btn').addEventListener('click', e => openSetup('full', e.currentTarget));
 
 roll.addEventListener('click', () => {
@@ -142,26 +158,29 @@ function renderFocus() {
   const id = session.card;
   const full = id === 'full';
   const copy = id === 'copy';
+  const plan = id === 'plan';
   $('focus-title').textContent = full ? 'Full card' : cardTitle(id);
-  focus.querySelector('.f-top .k').textContent = copy ? 'Paint night · step 1 toward my own' : 'Paint night';
+  focus.querySelector('.f-top .k').textContent = copy ? 'Paint night · step 1 toward my own' : plan ? 'Paint night · pen only' : 'Paint night';
+  $('done').textContent = plan ? 'Done planning' : 'Done painting';
   focus.classList.toggle('wide', session.plan);
   $('plan-toggle').setAttribute('aria-pressed', session.plan);
   $('f-plan').hidden = !session.plan;
 
   // The full card already lists reference, palette and done-looks-like as its own questions.
   const thumb = session.thumb ? remButton('thumb', REMINDERS[copy ? 'thumbcopy' : 'thumb']) : '';
-  $('rem-top').innerHTML = full ? thumb : remButton(copy ? 'painting' : 'reference') + thumb + remButton('palette');
+  $('rem-top').innerHTML = plan ? remButton('photo') + remButton('about') : full ? thumb : remButton(copy ? 'painting' : 'reference') + thumb + remButton('palette');
   $('f-change').hidden = !copy;
   $('f-change').innerHTML = copy
     ? `<p class="f-label" id="change-label">My one change</p><div class="chips" role="radiogroup" aria-labelledby="change-label">`
       + COPY.changes.map((c, i) => `<label><input type="radio" name="change" value="${i}"${session.change === i ? ' checked' : ''}><span>${esc(c)}</span></label>`).join('')
       + '</div>'
     : '';
-  $('rem-bottom').innerHTML = full ? '' : remButton('done');
+  $('rem-bottom').innerHTML = full || plan ? '' : remButton('done');
 
   $('f-list').innerHTML = cardItems(id)
     .map((html, i) => `<li>${tickRow(session.ticks.includes(i), html, `data-tick="${i}"`)}</li>`).join('');
 
+  $('f-wild').hidden = plan;
   const w = session.wild;
   const picker = `<div class="wild-pick">${WILD_IDS.map(k => `<button type="button" data-act="wild" data-wild="${k}">${PNC.WILDS[k]}</button>`).join('')}`
     + `<button type="button" data-act="wild" data-wild="surprise">Surprise me</button>`
@@ -350,9 +369,9 @@ $('done').addEventListener('click', async () => {
   save();
   await closeFocus();
   confetti(r.left + r.width / 2, r.top + r.height / 2);
-  if (!entry.step) {
-    const step = await askStep();
-    if (step) PNC.setLog(PNC.getLog().map(e => e.t === entry.t ? { ...e, step } : e));
+  if (entry.card !== 'plan') {
+    const extra = await askAfter(!entry.step);
+    PNC.setLog(PNC.getLog().map(e => e.t === entry.t ? { ...e, ...extra } : e));
   }
   const week = PNC.thisWeek(log);
   showToast(`Logged ${PNC.CARDS[entry.card]}. ${week} this week.`, () => {
@@ -363,22 +382,53 @@ $('done').addEventListener('click', async () => {
   });
 });
 
-/* ---------- toward my own: optional one-tap question after Done ---------- */
+/* ---------- after Done: just done, one question or the full look back ---------- */
 
-const stepAsk = $('step-ask');
+const after = $('after');
+const LOOK = PNC_CONTENT.lookback;
+let answers = {};
+let stepPicked = null;
+$('one-title').textContent = LOOK.one;
+$('look-fields').innerHTML = LOOK.all.map(q =>
+  `<label class="look"><span><b>${q.name}:</b> ${q.text}</span><input class="field" type="text" data-look="${q.id}" autocomplete="off"></label>`).join('');
 $('step-opts').innerHTML = Object.entries(PNC_CONTENT.steps)
-  .map(([n, st]) => `<button class="chip-btn" type="button" value="${n}">${esc(st.name)}</button>`).join('');
-stepAsk.addEventListener('click', e => {
-  const b = e.target.closest('#step-opts button');
-  if (b) stepAsk.close(b.value);
-});
-$('step-skip').addEventListener('click', () => stepAsk.close(''));
+  .map(([n, st]) => `<button class="chip-btn" type="button" value="${n}" aria-pressed="false">${esc(st.name)}</button>`).join('');
 
-function askStep() {
+function showAfter(view) {
+  $$('[data-view]', after).forEach(v => { v.hidden = v.dataset.view !== view; });
+  $$('[data-look]', after).forEach(f => { f.value = answers[f.dataset.look] ?? ''; });
+  after.scrollTop = 0;
+  after.querySelector(`[data-view=${view}] h2`).focus();
+}
+function paintStep() {
+  $$('#step-opts button').forEach(b => b.setAttribute('aria-pressed', +b.value === stepPicked));
+}
+
+after.addEventListener('input', e => { answers[e.target.dataset.look] = e.target.value; });
+after.addEventListener('click', e => {
+  const chosen = e.target.closest('#step-opts button');
+  if (chosen) {
+    stepPicked = +chosen.value === stepPicked ? null : +chosen.value;
+    paintStep();
+  }
+  const to = e.target.closest('[data-after]')?.dataset.after;
+  if (to === 'close') after.close();
+  else if (to) showAfter(to);
+});
+
+// Resolves with whatever was filled in, however the sheet closes.
+function askAfter(withStep) {
   return new Promise(resolve => {
-    stepAsk.returnValue = '';
-    stepAsk.addEventListener('close', () => resolve(+stepAsk.returnValue || null), { once: true });
-    stepAsk.showModal();
+    answers = {};
+    stepPicked = null;
+    paintStep();
+    $('after-step').hidden = !withStep;
+    after.addEventListener('close', () => {
+      const look = PNC.cleanLook(answers);
+      resolve({ ...(stepPicked ? { step: stepPicked } : {}), ...(look ? { look } : {}) });
+    }, { once: true });
+    after.showModal();
+    showAfter('choose');
   });
 }
 
