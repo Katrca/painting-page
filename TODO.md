@@ -29,15 +29,21 @@ Keep every item opt-in and out of the low-energy path (see CLAUDE.md, "simple an
   Built from the skill of each check in `content.js`; needs a few more checks per skill first
   (today: Value 5, Composition 4, Color 4, Edges and marks 2, Mood 1).
 - **Stats by skill.** Count the skills of each night's checks, to see what's practised and what isn't.
-- **Minimum night.** A 5-minute notan or value thumbnail counts, between a quick card and a rest night.
+- **Plan a photo (replaces "minimum night").** A mode like Copy a painting that ends with thumbnails and counts as a
+  night, about 15 minutes with a pen: what it's about in one sentence; three thumbnails; three tones, 4 to 6 big
+  shapes, lightest against darkest at the subject; remove or move one thing; pick the best.
+  Copy mode's thumbnail line also gets "What did they leave out?".
 - **References from a board (decide later).** Show the next reference from a saved board instead of searching.
   Pinterest: a board's `.rss` feed works (newest 25 pins, images included) but can't be read from the browser,
   so it needs a server: the point to turn this into a real self-hosted app. Are.na: open API readable from the
   browser, so the page can stay static. Raindrop.io: needs a personal token.
 - **Challenges for energy nights.** Bigger constraints than wildcards (e.g. paint loosely: no pencil, two brushes).
-  First entry: 2 to 3 tiny watercolor studies in a week, then redraw one of them in Procreate.
+  In this order:
+  1. Ten photos, three thumbnails each (different crop or horizon, three tones). Practises deciding, not painting.
+  2. Ten finished paintings.
   Their own page, linked from the header. Never on the default path.
-- **Wording beyond houses and watercolor.** "Sky mood" → mood of the light; "house" → main subject;
+- **Wording beyond houses and watercolor.** Media now: gouache and watercolor, maybe pastels; digital is on hold.
+  "Sky mood" → mood of the light; "house" → main subject;
   check which questions only make sense in watercolor.
 - **Reference photo beside the checks.** In focus mode, a Reference toggle (like the value plan toggle) widens the
   card and shows the night's reference photo next to the checklist. Pick it from Photos at start (kept only for that
