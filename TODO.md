@@ -35,6 +35,7 @@ Keep every item opt-in and out of the low-energy path (see CLAUDE.md, "simple an
   so it needs a server: the point to turn this into a real self-hosted app. Are.na: open API readable from the
   browser, so the page can stay static. Raindrop.io: needs a personal token.
 - **Challenges for energy nights.** Bigger constraints than wildcards (e.g. paint loosely: no pencil, two brushes).
+  First entry: 2 to 3 tiny watercolor studies in a week, then redraw one of them in Procreate.
   Their own page, linked from the header. Never on the default path.
 - **Wording beyond houses and watercolor.** "Sky mood" → mood of the light; "house" → main subject;
   check which questions only make sense in watercolor.

@@ -12,6 +12,8 @@ const PNC_CONTENT = (() => {
       line: "what's in, what's out, where the house sits (off-center is safer)." },
     leaveout: { name: 'Leave one thing out', label: 'Leave one out', skill: 'Composition',
       ask: 'Which detail from the photo am I dropping?', line: "one thing from the photo I'm leaving out." },
+    focal: { name: 'Focal point', skill: 'Composition', ask: 'What do I want seen first? Second? Third?',
+      line: 'what do I want seen first? Second? Third?' },
     horizon: { name: 'Horizon line', skill: 'Composition', ask: 'Low (big sky) or high?' },
     overlap: { name: 'Overlap for depth', skill: 'Composition', ask: 'Does something sit in front of something else?',
       line: 'does something sit in front of something else?' },
@@ -63,6 +65,8 @@ const PNC_CONTENT = (() => {
     7: { title: '7 · Depth and edges', items: ['overlap', 'edge', 'crop'] },
     8: { title: '8 · Simple values', items: ['groups', 'glow', 'leaveout'] },
     9: { title: '9 · Color mood', items: ['richdull', 'warmcool', 'skymood'] },
+    10: { title: '10 · Focus', items: ['focal',
+      { id: 'glow', line: "where's the lightest light? Does it support the focal point, or distract?" }, 'leaveout'] },
     full: { title: 'Full card · energy nights', items: [
       { id: 'reference', line: 'the next one from my folder. No scrolling for a better one.' },
       { id: 'crop', line: "what's in, what's out, where the house sits." },
@@ -127,6 +131,17 @@ const PNC_CONTENT = (() => {
         '<b>Look first:</b> what do I love about it, in one word?',
         '<b>Big shapes first:</b> squint, copy the shapes and values before any detail.',
         '<b>Make the change on purpose:</b> decide it before the first wash, not halfway.'
+      ]
+    },
+    // Look back: questions for after painting, most useful first in `one`.
+    lookback: {
+      one: 'What one thing would improve this the most?',
+      all: [
+        { name: 'Focal point', text: 'did it read immediately? If not where I intended, the values need work.' },
+        { name: 'Values', text: 'did I protect my value structure?' },
+        { name: 'Quiet areas', text: 'did I overwork secondary areas? Could more have stayed quieter?' },
+        { name: 'Clarity', text: 'where did I lose it?' },
+        { name: 'One thing', text: 'what one thing would improve this the most?' }
       ]
     },
     steps: {
